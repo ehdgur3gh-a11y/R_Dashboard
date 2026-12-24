@@ -222,45 +222,7 @@
     return box;
   };
 
-  /* --- 발표 타이머 --- */
-  W.timer = function (w) {
-    var total = (w.def || (w.minutes || [5])[0]) * 60, left = total, t = null;
-    var box = el('div', 'w');
-    box.innerHTML = '<div class="btn-row" data-tap="발표 시간 고르기">' + (w.minutes || [3, 5, 7, 10]).map(function (m) { return '<button type="button" class="chip-btn" data-m="' + m + '">' + m + '분</button>'; }).join('') + '</div>' +
-      '<div class="timer-face">00:00</div><div class="btn-row"><button class="btn" type="button" data-act="go" data-tap="시작 / 멈춤">▶ 시작</button><button class="btn ghost" type="button" data-act="reset">↺ 다시</button><span class="small muted">남은 1분이 되면 주황색, 끝나면 빨간색으로 바뀝니다.</span></div>';
-    var face = box.querySelector('.timer-face'), go = box.querySelector('[data-act=go]');
-    function fmt(s) { var m = Math.floor(Math.abs(s) / 60), x = Math.abs(s) % 60; return (s < 0 ? '+' : '') + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
-    function render() {
-      face.textContent = left <= 0 ? '시간 종료 ' + fmt(left) : fmt(left);
-      face.className = 'timer-face' + (left <= 0 ? ' end' : left <= 60 ? ' soon' : '');
-      qsa('[data-m]', box).forEach(function (b) { b.classList.toggle('on', +b.dataset.m * 60 === total); });
-    }
-    function stop() { clearInterval(t); t = null; go.textContent = '▶ 시작'; }
-    go.addEventListener('click', function () {
-      if (t) return stop();
-      go.textContent = '⏸ 멈춤';
-      t = setInterval(function () { left--; render(); }, 1000);
-    });
-    box.querySelector('[data-act=reset]').addEventListener('click', function () { stop(); left = total; render(); });
-    qsa('[data-m]', box).forEach(function (b) { b.addEventListener('click', function () { stop(); total = left = +b.dataset.m * 60; render(); }); });
-    render();
-    return box;
-  };
-
-  /* --- 발표 순서 뽑기 --- */
-  W.picker = function (w) {
-    var box = el('div', 'w');
-    box.innerHTML = '<div class="w-title">🎲 발표 순서 정하기 (한 줄에 한 명씩)</div><textarea class="pick-in" aria-label="발표자 목록">' + (w.names || ['1번', '2번', '3번', '4번', '5번', '6번']).join('\n') + '</textarea>' +
-      '<div class="btn-row"><button class="btn" type="button" data-act="go" data-tap="순서 섞기">🔀 순서 섞기</button></div><ol class="pick-list"></ol>';
-    box.querySelector('[data-act=go]').addEventListener('click', function () {
-      var a = box.querySelector('textarea').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
-      box.querySelector('.pick-list').innerHTML = a.map(function (n, i) { return '<li style="animation-delay:' + i * 0.12 + 's"><span>' + (i + 1) + '</span>' + n.replace(/</g, '&lt;') + '</li>'; }).join('');
-    });
-    return box;
-  };
-
-  /* --- 동료 평가표 --- */
+  /* --- 별점 점검표 --- */
   W.rubric = function (w) {
     var sc = w.items.map(function () { return 0; });
     var box = el('div', 'w');
@@ -366,11 +328,13 @@
     }
     function fitSlide(sec, floor) {
       var body = sec.querySelector('.slide-body'); if (!body || !sec.offsetWidth) return;   // 숨은 슬라이드는 넘길 때(go) 맞춤
-      sec.style.removeProperty('--fit');
+      sec.style.removeProperty('--fit'); body.style.overflowY = '';
       if (getComputedStyle(sec).aspectRatio === 'auto') return;
+      body.style.overflowY = 'hidden';   // 스크롤 막대가 폭을 바꾸지 않은 상태에서 재기
       var step = growStep(sec, body), min = Math.round((floor || 0.82) * 50);   // 2%씩 줄이기
       if (step > 50) sec.style.setProperty('--fit', (step / 50).toFixed(2));
       while (step > min && body.scrollHeight > body.clientHeight + 1) { step--; sec.style.setProperty('--fit', (step / 50).toFixed(2)); }
+      if (body.scrollHeight - body.clientHeight > 2) body.style.overflowY = '';   // 그래도 넘칠 때만 스크롤
     }
     function fitAll() { qsa('.slide', deck).forEach(function (s) { fitSlide(s, 0.78); }); }
     fitAll();
@@ -383,6 +347,8 @@
     }
     // 저장된 그래프가 늦게 도착하면 높이가 달라지므로 다시 맞춤 (load는 버블링하지 않아 캡처로 받음)
     deck.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') { clearTimeout(fitT); fitT = setTimeout(refit, 60); } }, true);
+    // R 실행이 끝나 결과가 바뀌면 그 슬라이드만 다시 맞춤
+    deck.addEventListener('r-done', function (e) { var sec = e.target.closest('.slide'); if (sec) fitSlide(sec, 0.78); });
     window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(refit, 150); });
     deck.addEventListener('click', function (e) { var sec = e.target.closest('.slide'); if (sec) setTimeout(function () { fitSlide(sec, 0.78); }, 30); });
     // 다른 슬라이드로 넘어가면 재생 중인 영상을 멈춤

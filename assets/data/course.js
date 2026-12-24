@@ -33,7 +33,7 @@ window.COURSE = {
     { id: 'Ⅰ', num: 1, name: 'R 기초', desc: '벡터와 데이터프레임, 조건·반복, 나만의 함수' },
     { id: 'Ⅱ', num: 2, name: '그래프와 자료 관리', desc: '그래프 그리기, 자료 불러오기·다듬기·모으기' },
     { id: 'Ⅲ', num: 3, name: '통계 분석', desc: '기술통계에서 가설검정, 분산분석, 회귀분석까지' },
-    { id: 'Ⅳ', num: 4, name: '데이터마이닝과 프로젝트', desc: '분류·군집·연관·텍스트 분석과 기후 데이터 프로젝트' }
+    { id: 'Ⅳ', num: 4, name: '데이터마이닝과 종합 실습', desc: '분류·군집·연관·텍스트 분석, 기후 시계열과 종합 실습' }
   ]
 };
 window.LESSONS = [];
@@ -51,4 +51,3 @@ window.FLOW = function (list) { return '<div class="flow">' + list.map(function 
 window.TABLE = function (head, rows) { return '<table class="simple"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'; };
 window.NOTE = function (t, k) { return '<div class="callout ' + (k || '') + '">' + t + '</div>'; };
 window.LEAD = function (t) { return '<p class="lead">' + t + '</p>'; };
-window.BREAK = { kicker: '쉬는 시간', title: '15분 쉬고 2교시에 만나요', min: 15, html: '<div class="big-q">☕ 10:15 – 10:30</div>' + NOTE('1교시 코드에서 오류가 났다면 지금 물어보세요. 2교시는 직접 해 보는 실습이에요.') };

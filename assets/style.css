@@ -651,7 +651,8 @@ mark.pos { background: #c9f0d8; } mark.neg { background: #fbd0d3; }
   .w-r.wide .rc-fig img, .w-r.wide .rc-fig canvas { max-width: 23em; }
   .rc-out img:not(:only-of-type), .rc-out canvas:not(:only-of-type) { max-width: 20em; }
   .w-r.wide .rc-out pre ~ img, .w-r.wide .rc-out pre ~ canvas { max-width: 23em; }
-  .w-r.wide .rc-grid.tight .rc-out pre ~ img, .w-r.wide .rc-grid.tight .rc-out pre ~ canvas, .w-r.wide .rc-grid.tight .rc-fig img, .w-r.wide .rc-grid.tight .rc-fig canvas { max-width: 18em; }
+  .w-r.wide .rc-grid.tight .rc-out pre ~ img, .w-r.wide .rc-grid.tight .rc-out pre ~ canvas, .w-r.wide .rc-grid.tight .rc-fig img, .w-r.wide .rc-grid.tight .rc-fig canvas { max-width: 16.5em; }
   .slide-body.split .w-r:not(.wide) .rc-out img, .slide-body.split .w-r:not(.wide) .rc-out canvas { max-width: 24em; }
   .slide-body.split .lab-svg { max-width: 33em; justify-self: center; }
 }
+a.btn { text-decoration: none; }

@@ -1,7 +1,7 @@
 /* 파트 Ⅱ 그래프와 자료 관리 — 6~10회차 */
 window.LESSONS.push(
 {
-  n: 6, part: 'Ⅱ', classMin: 75, title: '기본 그래프 그리기', subtitle: 'plot·barplot·hist·boxplot으로 자료의 모양 보기',
+  n: 6, part: 'Ⅱ', classMin: 75, title: '기본 그래프 그리기', subtitle: 'plot·barplot·hist로 자료의 모양 보기',
   tags: ['📈 기본 그래프'], hook: '숫자 365개를 1초 만에 이해하는 방법은?',
   goals: ['질문에 맞는 그래프를 고를 수 있다.', 'plot, barplot, hist로 그래프를 그린다.', '제목·축 이름·단위를 빠뜨리지 않는다.'],
   slides: [
@@ -21,8 +21,8 @@ plot(wx$date, wx$tmax, type = "l", col = "tomato",
      ylim = c(-15, 40), xlab = "날짜", ylab = "기온 (℃)",
      main = "2025년 일 최고·최저기온 (가상 관측소)")
 lines(wx$date, wx$tmin, col = "steelblue")
-abline(h = 33, lty = 2)
-legend("topleft", legend = c("최고", "최저"),
+abline(h = 33, lty = 2)      # 폭염 기준 33℃
+legend("bottom", legend = c("최고", "최저"),
        col = c("tomato", "steelblue"), lty = 1)
 ` },
     { kicker: '실습 2', title: '막대그래프: 월 강수량', min: 14, layout: 'stack',
@@ -37,11 +37,11 @@ barplot(m, col = "steelblue", xlab = "월",
         ylab = "강수량 (mm)", main = "월 강수량")
 ` },
     { kicker: '실습 3', title: '히스토그램: 구간 수가 모양을 바꾼다', min: 16,
-      html: LEAD('히스토그램은 값을 <b>구간</b>으로 나눠 개수를 세요. 구간 수에 따라 인상이 달라지니 <b>여러 가지로 그려 보세요</b>.'),
+      html: LEAD('히스토그램은 값을 <b>구간</b>으로 나눠 개수를 세요. 구간 수에 따라 인상이 달라지니 <b>여러 가지로 그려 보세요</b>. <code>breaks</code> 는 어림값이라 R이 보기 좋은 구간으로 조금 바꿔요.'),
       widget: [Object.assign({ left: true }, RC({ wide: false })`
 hist(airquality$Temp, breaks = 10,
      col = "gold", xlab = "기온 (℉)",
-     ylab = "일수", main = "뉴욕 여름 기온")
+     ylab = "일수", main = "뉴욕 5~9월 기온")
 `), { type: 'bins', xl: '기온 (℉) · 뉴욕 1973년 5~9월', x: [67,72,74,62,56,66,65,59,61,69,74,69,66,68,58,64,66,57,68,62,59,73,61,61,57,58,57,67,81,79,76,78,74,67,84,85,79,82,87,90,87,93,92,82,80,79,77,72,65,73,76,77,76,76,76,75,78,73,80,77,83,84,85,81,84,83,83,88,92,92,89,82,73,81,91,80,81,82,84,87,85,74,81,82,86,85,82,86,88,86,83,81,81,81,82,86,85,87,89,90,90,92,86,86,82,80,79,77,79,76,78,78,77,72,75,79,81,86,88,97,94,96,94,91,92,93,93,87,84,80,78,75,73,81,76,77,71,71,78,67,76,68,82,64,71,81,69,63,70,77,75,76,68] }] },
     { kicker: 'CHECK', title: '좋은 그래프 점검표', min: 6,
       widget: { type: 'ox', items: [
@@ -53,7 +53,7 @@ hist(airquality$Temp, breaks = 10,
   exit: '오늘 그린 그래프 하나를 한 문장으로 설명해 보세요.'
 },
 {
-  n: 7, part: 'Ⅱ', classMin: 165, title: 'ggplot2로 그래프 다듬기', subtitle: '자료 + 연결(aes) + 모양(geom)을 층층이 쌓기',
+  n: 7, part: 'Ⅱ', classMin: 150, title: 'ggplot2로 그래프 다듬기', subtitle: '자료 + 연결(aes) + 모양(geom)을 층층이 쌓기',
   tags: ['🎨 ggplot2', '📦 패키지'], hook: '보고서에 바로 넣을 수 있는 그래프는 무엇이 다를까?',
   goals: ['패키지를 설치하고 불러온다.', 'ggplot2의 자료·aes·geom 구조를 설명한다.', '집단별로 색과 화면을 나눠 비교한다.'],
   slides: [
@@ -83,7 +83,6 @@ ggplot(farm, aes(x = temp, y = yield, color = region)) +
        color = "지역") +
   theme_minimal()
 ` },
-    window.BREAK,
     { kicker: '실습 1', title: '막대·상자그림으로 집단 비교', min: 22, layout: 'stack',
       html: LEAD('<code>fill</code> 은 면의 색, <code>color</code> 는 점·선·테두리의 색이에요.'),
       widget: RC`
@@ -114,7 +113,7 @@ ggplot(aq, aes(x = Day, y = TempC)) +
        x = "일", y = "일 최고기온 (℃)")
 ` },
     { kicker: '실습 3', title: '내 그래프 만들고 저장하기', min: 24, layout: 'stack',
-      html: LEAD('RStudio에서는 마지막에 <code>ggsave("plot.png", width = 6, height = 4)</code> 를 실행하면 그림 파일로 저장돼요.'),
+      html: LEAD('RStudio에서는 마지막에 <code>ggsave("plot.png", width = 6, height = 4)</code> 를 실행하면 그림 파일로 저장돼요.') + NOTE('<code>geom_smooth(method = "lm")</code> 은 추세 직선을 그려요(17회차). 여기의 method는 그리는 방법이고, 재배방식 열 method와는 달라요.'),
       widget: RC({ task: '일사량(solar)과 수량(yield)의 산점도를 재배방식(method)별 색으로 그리세요.', title: 'R · 나의 그래프', sol: RS`
 library(ggplot2)
 farm <- read.csv("farm.csv")
@@ -148,7 +147,7 @@ ggplot(farm, aes(x = ___, y = ___, color = ___)) +
       html: LEAD('<code>getwd()</code> 로 지금 폴더를 확인하세요. 파일 이름만 쓰면 R은 <b>그 폴더에서만</b> 찾아요.') + '<div class="formula">getwd()&nbsp;&nbsp;# 지금 폴더<br>setwd("C:/WORK_R")&nbsp;&nbsp;# 폴더 바꾸기<br>list.files()&nbsp;&nbsp;# 폴더 안 파일 목록</div>' + NOTE('경로에는 <code>\\</code> 대신 <code>/</code> 를 쓰세요. RStudio <b>프로젝트</b>를 만들면 setwd()가 필요 없어요.', 'ok'),
       widget: { type: 'reveal', cols: 2, items: [
         { icon: '📁', front: 'cannot open file … No such file', back: '폴더가 다르거나 이름이 틀렸어요. <code>list.files()</code> 로 확인하세요.' },
-        { icon: '🔤', front: '한글이 ���로 보임', back: '인코딩이 달라요. <code>fileEncoding = "CP949"</code> 를 넣어 보세요.' },
+        { icon: '🔤', front: '한글이 ���로 보이거나 invalid multibyte string 오류', back: '인코딩이 달라요. <code>fileEncoding = "CP949"</code> 를 넣어 보세요.' },
         { icon: '🔢', front: '숫자 열이 문자로 읽힘', back: '쉼표(1,200)나 “-” 같은 글자가 섞였어요. <code>gsub()</code> 로 지운 뒤 as.numeric()을 쓰세요.' },
         { icon: '🏷️', front: '열 이름이 V1, V2로 나옴', back: '첫 줄이 이름이 아니라고 읽었어요. <code>header = TRUE</code> 를 확인하세요.' }] } },
     { kicker: '실습 1', title: 'CSV 읽고 확인하기', min: 14, layout: 'stack',
@@ -197,7 +196,7 @@ list.files(pattern = "csv")
   exit: '오늘 만난 오류 하나와 해결 방법을 적어 두세요.'
 },
 {
-  n: 9, part: 'Ⅱ', classMin: 165, title: '자료 다듬기', subtitle: '고르기·만들기·정렬·합치기·집단별 요약',
+  n: 9, part: 'Ⅱ', classMin: 150, title: '자료 다듬기', subtitle: '고르기·만들기·정렬·합치기·집단별 요약',
   tags: ['🧹 전처리', '📦 dplyr'], hook: '분석 시간의 대부분은 왜 자료 정리에 쓰일까?',
   goals: ['subset과 order로 행을 고르고 정렬한다.', '두 표를 행 방향·열 방향·기준 열로 합친다.', 'dplyr로 집단별 요약표를 만든다.'],
   slides: [
@@ -242,10 +241,11 @@ yield <- data.frame(id = c(1, 2, 3),
 soil <- data.frame(id = c(3, 1, 4),
                    soc = c(15.2, 12.8, 14.1))
 
+# 양쪽에 다 있는 id만
 merge(yield, soil, by = "id")
+# 왼쪽 표는 모두 남김 (없으면 NA)
 merge(yield, soil, by = "id", all.x = TRUE)
 ` },
-    window.BREAK,
     { kicker: 'DPLYR', title: 'dplyr: 문장처럼 읽히는 코드', min: 28, layout: 'stack',
       html: LEAD('<code>|&gt;</code> 는 “그다음에”라고 읽어요. 앞의 결과를 다음 함수에 넘겨줘요. (<code>%&gt;%</code> 도 같은 일을 해요.)'),
       widget: RC`
@@ -263,7 +263,7 @@ farm |>
   arrange(desc(yield))                  # 정렬
 ` },
     { kicker: '실습', title: '달별 기후 요약표 만들기', min: 32, layout: 'stack',
-      html: LEAD('하루 자료를 달별 자료로 줄이는 일은 기후 분석에서 가장 자주 하는 전처리예요.'),
+      html: LEAD('일별 자료를 월별 자료로 줄이는 일은 기후 분석에서 가장 자주 하는 전처리예요.'),
       widget: RC({ task: '달별 평균기온·강수 합계·폭염일수(33℃ 이상)를 구하세요.', title: 'R · 월 요약표', sol: RS`
 library(dplyr)
 wx <- read.csv("weather.csv")
@@ -307,7 +307,7 @@ wx |>
         { q: '반복해서 요청할 때는 사이에 쉬는 시간을 둔다.', a: 'O', e: '<code>Sys.sleep(1)</code> 로 서버에 부담을 줄여요.' }] } },
     { kicker: 'API', title: '오픈 API로 대기질 자료 받기', min: 14, layout: 'stack',
       html: LEAD('공공데이터포털에서 <b>활용신청 → 인증키 발급</b> 뒤에 써요. 키는 코드 밖(<code>.Renviron</code>)에 저장해요.'),
-      widget: RC({ local: true, title: 'R · 에어코리아 API', note: '인증키가 필요해서 RStudio에서 실행해요.<br><br>① <code>usethis::edit_r_environ()</code> 또는 메모장으로 .Renviron 파일을 열고 <code>DATA_KEY=내인증키</code> 한 줄 저장<br>② R 다시 시작<br>③ 코드 실행<br><br>주소와 항목 이름은 포털의 활용 가이드에서 최신 내용을 확인하세요.' })`
+      widget: RC({ local: true, title: 'R · 에어코리아 API', note: '인증키가 필요해서 RStudio에서 실행해요.<br><br>① <code>install.packages("usethis")</code> 를 한 번 실행한 뒤 <code>usethis::edit_r_environ()</code> 으로 .Renviron 파일을 열고 <code>DATA_KEY=내인증키</code> 한 줄 저장 (키가 두 가지면 <b>Encoding</b> 키)<br>② R 다시 시작<br>③ 코드 실행<br><br>주소와 항목 이름은 포털의 활용 가이드에서 최신 내용을 확인하세요.' })`
 # install.packages("jsonlite")   # 처음 한 번
 library(jsonlite)
 
@@ -343,10 +343,10 @@ as.data.frame(tab)
 mean(tab$rain)
 ` },
     { kicker: 'CHECK', title: '자료 수집 기록 남기기', min: 5,
-      html: LEAD('프로젝트를 위해 지금부터 한 줄씩 적어 두세요.') + TABLE(['항목', '예'], [['기관', '기상청 기상자료개방포털'], ['자료', '종관기상관측(ASOS) 일자료, 지점 ○○'], ['기간', '1995-01-01 ~ 2024-12-31'], ['받은 날짜', '2027-04-01'], ['이용 조건', '공공누리 유형 확인']]) }
+      html: LEAD('자료를 받을 때마다 한 줄씩 적어 두세요.') + TABLE(['항목', '예'], [['기관', '기상청 기상자료개방포털'], ['자료', '종관기상관측(ASOS) 일자료, 지점 ○○'], ['기간', '1995-01-01 ~ 2024-12-31'], ['받은 날짜', '2027-04-01'], ['이용 조건', '공공누리 유형 확인']]) }
   ],
   summary: ['<b>파일 → API → 스크래핑</b> 순서로 찾아본다', '인증키는 비밀번호: 코드에 적지 않는다', '출처·기간·받은 날짜를 기록한다'],
-  exit: '프로젝트에 쓰고 싶은 자료와 받을 곳을 하나 적어 보세요.',
-  homework: '기상자료개방포털에서 관심 지역의 하루 자료 1년 치를 CSV로 받아 보세요.'
+  exit: '분석해 보고 싶은 자료와 받을 곳을 하나 적어 보세요.',
+  homework: '기상자료개방포털에서 관심 지역의 일별 자료 1년 치를 CSV로 받아 보세요.'
 }
 );

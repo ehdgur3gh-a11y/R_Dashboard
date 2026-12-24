@@ -15,7 +15,7 @@ window.R_OUT = {
  "1gbjo56": {
   "t": "[1] FALSE  TRUE  TRUE FALSE  TRUE FALSE FALSE\n[1] 33.5 34.1 35.2\n[1] \"화\" \"수\" \"금\"\n[1] 3\n[1] 0.42857\n[1] 31.2 34.1"
  },
- "43n9v4": {
+ "167vlg": {
   "t": "[1] 4\n[1] 34.025"
  },
  "d0ivku": {
@@ -45,13 +45,13 @@ window.R_OUT = {
  "vv15hf": {
   "t": "[1] 14\n[1] 27"
  },
- "1rhizlr": {
-  "t": "        date tavg tmax tmin rain hum\n1 2025-01-01  6.2 11.1  0.7    0  57\n2 2025-01-02  3.7  9.8 -1.5    0  71\n3 2025-01-03  2.9  9.6 -0.9    0  55\n[1] 2011.6\n[1] 31\n    5     6     7     8     9 \n215.1 414.8 513.1 531.5 337.1 "
+ "gvhp3i": {
+  "t": "        date tavg tmax tmin rain hum\n1 2025-01-01  6.2 11.1  0.7    0  57\n2 2025-01-02  3.7  9.8 -1.5    0  71\n3 2025-01-03  2.9  9.6 -0.9    0  55\n[1] 2\n[1] 2011.6\n[1] 31\n    5     6     7     8     9 \n215.1 414.8 513.1 531.5 337.1 "
  },
- "q2heg9": {
+ "xf10rb": {
   "t": "",
   "i": [
-   "q2heg9-0.webp"
+   "xf10rb-0.webp"
   ]
  },
  "2kmet6": {
@@ -60,10 +60,10 @@ window.R_OUT = {
    "2kmet6-0.webp"
   ]
  },
- "a4wpvy": {
+ "1swzh1c": {
   "t": "",
   "i": [
-   "a4wpvy-0.webp"
+   "1swzh1c-0.webp"
   ]
  },
  "sp7ab7": {
@@ -103,7 +103,7 @@ window.R_OUT = {
  "1jz2e6n": {
   "t": "  id temp heat saved saved_pct\n1  1 24.8 보통    87    8.3095\n2  2 24.4 보통    37    3.7602\n3  3 22.4 서늘   100    8.9847\n4  4 25.1 더움    33    3.3367\n\n서늘 보통 더움 \n  23   97   30 \nwater_before  water_after \n     1009.75       937.23 "
  },
- "1vf0by9": {
+ "ercyal": {
   "t": "  id  kg  soc\n1  1 520 12.8\n2  3 541 15.2\n  id  kg  soc\n1  1 520 12.8\n2  2 498   NA\n3  3 541 15.2"
  },
  "1qsop7x": {
@@ -124,13 +124,13 @@ window.R_OUT = {
  "18fjjh3": {
   "t": "  region  yield\n1   산간 498.08\n2   평야 522.02\n3   해안 514.64\n  region  yield\n1   산간 23.752\n2   평야 28.719\n3   해안 24.080\n  region yield.n yield.mean yield.sd\n1   산간    50.0      498.1     23.8\n2   평야    50.0      522.0     28.7\n3   해안    50.0      514.6     24.1"
  },
- "20ycqc": {
-  "t": "[1] 135 168\n    Ozone Solar.R Wind Temp Month Day\n62    135     269  4.1   84     7   1\n99    122     255  4.0   89     8   7\n117   168     238  3.4   81     8  25",
+ "1mfkw4e": {
+  "t": "[1] 135 168\n    Ozone Solar.R Wind Temp Month Day\n62    135     269  4.1   84     7   1\n117   168     238  3.4   81     8  25",
   "i": [
-   "20ycqc-0.webp"
+   "1mfkw4e-0.webp"
   ]
  },
- "17gea4w": {
+ "eqebqw": {
   "t": "[1] 0.84134\n[1] 0.02275\n[1] 28.29\n[1] -1  0  1"
  },
  "1njgsd2": {
@@ -196,10 +196,10 @@ window.R_OUT = {
  "dr5dt5": {
   "t": "method스마트 \n       19.97 \nmethod스마트 \n      20.054 \n 2.5 % 97.5 % \n14.065 26.042 \n[1] 0.12818 0.54765\n   df    AIC\nm1  3 1401.8\nm2  7 1307.2"
  },
- "fhgfr": {
+ "gxz5yp": {
   "t": "  temp   rain  solar    soc \n1.3147 1.0022 1.3369 1.1377 ",
   "i": [
-   "fhgfr-0.webp"
+   "gxz5yp-0.webp"
   ]
  },
  "5dh4zb": {
@@ -272,6 +272,42 @@ window.R_OUT = {
   "t": "  의견 긍정 부정 점수\n1    1    0    2   -2\n2    2    2    0    2\n3    3    0    2   -2\n4    4    1    0    1\n5    5    0    3   -3\n6    6    3    0    3",
   "i": [
    "1ulxxa3-0.webp"
+  ]
+ },
+ "nbrtm3": {
+  "t": "[1] 1959    1\n[1] 1997   12\n[1] 12\n [1] -0.1  0.6  1.3  2.5  3.0  2.3  0.8 -1.2 -3.0 -3.2 -2.0\n[12] -0.9",
+  "i": [
+   "nbrtm3-0.webp"
+  ]
+ },
+ "16egdw5": {
+  "t": "  year \n1.3105 \n  year \n1.0111 \nyear \n1.51 ",
+  "i": [
+   "16egdw5-0.webp"
+  ]
+ },
+ "v7o3w4": {
+  "t": "[1] 3.6112e-05\n[1] -2.6\n  FALSE    TRUE \n1097.75  849.97 ",
+  "i": [
+   "v7o3w4-0.webp"
+  ]
+ },
+ "9ijnpx": {
+  "t": "[1] 150  11\n[1] 0\n      \n       관행 스마트\n  산간   27     23\n  평야   24     26\n  해안   22     28\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  -6.58    3.77    6.93    7.27   10.39   22.98 \n[1] 12"
+ },
+ "1a6o6r8": {
+  "t": "  region method  pct\n1   산간   관행  5.8\n2   평야   관행  3.8\n3   해안   관행  3.7\n4   산간 스마트  9.5\n5   평야 스마트 10.3\n6   해안 스마트  9.9",
+  "i": [
+   "1a6o6r8-0.webp"
+  ]
+ },
+ "9etfyt": {
+  "t": "\n\tWelch Two Sample t-test\n\ndata:  pct by method\nt = -7.01, df = 148, p-value = 8e-11\nalternative hypothesis: true difference in means between group 관행 and group 스마트 is not equal to 0\n95 percent confidence interval:\n -6.9202 -3.8761\nsample estimates:\n  mean in group 관행 mean in group 스마트 \n              4.5012               9.8993 \n\nmethod스마트 \n      5.4596 \n 2.5 % 97.5 % \n3.9228 6.9964 "
+ },
+ "81c5h": {
+  "t": "method스마트 \n        20.1 \n 2.5 % 97.5 % \n  14.1   26.0 \n[1] 0.54765",
+  "i": [
+   "81c5h-0.webp"
   ]
  },
  "1l2z9fm": {

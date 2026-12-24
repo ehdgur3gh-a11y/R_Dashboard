@@ -102,6 +102,7 @@
         var q = el('pre', 'err'); q.textContent = net ? 'R을 내려받지 못했어요. 인터넷 연결을 확인하거나 RStudio에서 실행하세요.' : e.message; out.appendChild(q);
       }
       busy = 0; btn.textContent = '▶ 실행'; btn.classList.remove('stop');
+      box.dispatchEvent(new CustomEvent('r-done', { bubbles: true }));
     }
     if (btn) btn.addEventListener('click', go);
     ta.addEventListener('keydown', function (e) {
@@ -214,7 +215,7 @@
     var R = rng(11), ms = [], L = lab('치우친 모집단(하루 강수량)에서 표본평균 모으기', [['n', '표본 크기 n', 2, 60, 1, 5]]);
     function add(t) { for (var i = 0; i < t; i++) { var s = 0; for (var j = 0; j < L.v.n; j++) s += -10 * Math.log(1 - R()); ms.push(s / L.v.n); } show(); }
     function show() {
-      var c = new Array(30).fill(0); ms.forEach(function (m) { if (m < 30) c[Math.floor(m)]++; });
+      var c = new Array(30).fill(0); ms.forEach(function (m) { c[Math.min(29, Math.floor(m))]++; });
       var mx = Math.max(5, Math.max.apply(0, c));
       L.svg.innerHTML = frame([0, 30], [0, Math.ceil(mx * 1.05 / 4) * 4], '표본평균 (mm)', '횟수', function (X, Y) { return c.map(function (n, i) { return '<rect x="' + X(i) + '" y="' + Y(n) + '" width="' + (X(1) - X(0) - 1) + '" height="' + (Y(0) - Y(n)) + '" fill="#087f7c" opacity=".8"/>'; }).join('') + '<line x1="' + X(10) + '" x2="' + X(10) + '" y1="' + Y(0) + '" y2="' + M.t + '" stroke="#e0265e" stroke-width="2"/><text x="' + (X(10) + 5) + '" y="24" style="fill:#e0265e">모평균 10</text>'; });
       var m = ms.length ? mean(ms) : 0, sd = ms.length > 1 ? Math.sqrt(ms.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (ms.length - 1)) : 0;
@@ -237,7 +238,7 @@
   function pt2(t, df) { return ib(df / (df + t * t), df / 2, .5); }
 
   W.ttest = function () {
-    var L = lab('차이·흩어짐·표본 크기와 p값', [['d', '평균 차이 (kg)', 0, 40, 1, 12], ['s', '표준편차 (kg)', 5, 50, 1, 25], ['n', '집단별 표본 수', 3, 100, 1, 15]]);
+    var L = lab('차이·흩어짐·표본 크기와 p값', [['d', '평균 차이 (kg/10a)', 0, 40, 1, 12], ['s', '표준편차 (kg/10a)', 5, 50, 1, 25], ['n', '집단별 표본 수', 3, 100, 1, 15]]);
     L.draw = function () {
       var d = L.v.d, s = L.v.s, n = L.v.n, t = d / (s * Math.sqrt(2 / n)), p = pt2(t, 2 * n - 2), a = 500, b = 500 + d;
       function curve(X, Y, m, c) { var q = ''; for (var x = 380; x <= 660; x += 3) q += (q ? 'L' : 'M') + X(x) + ' ' + Y(Math.exp(-(x - m) * (x - m) / 2 / s / s) * 5 / s); return '<path d="' + q + '" fill="' + c + '" fill-opacity=".15" stroke="' + c + '" stroke-width="2.5"/><line x1="' + X(m) + '" x2="' + X(m) + '" y1="' + Y(0) + '" y2="' + Y(5 / s) + '" stroke="' + c + '" stroke-dasharray="4 3"/>'; }
@@ -251,6 +252,10 @@
   /* 상관계수 */
   W.corr = function () {
     var R = rng(5), z = [], i; for (i = 0; i < 80; i++) z.push([norm(R), norm(R)]);
+    // 두 축을 표준화하고 서로 무관하게 만들어, 그려진 점의 r이 막대의 값과 정확히 같게 함
+    function std(v) { var m = mean(v), s = Math.sqrt(mean(v.map(function (x) { return (x - m) * (x - m); }))); return v.map(function (x) { return (x - m) / s; }); }
+    var za = std(z.map(function (p) { return p[0]; })), zb = std(z.map(function (p) { return p[1]; })), zc = mean(za.map(function (x, k) { return x * zb[k]; }));
+    zb = std(zb.map(function (y, k) { return y - zc * za[k]; })); z = za.map(function (x, k) { return [x, zb[k]]; });
     var L = lab('상관계수 r과 점들의 모양', [['r', '상관계수 r', -1, 1, .05, .6]]);
     L.draw = function () {
       var r = L.v.r, A = Math.abs(r);
