@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>R 결과 만들기</title>
+<body style="font-family:sans-serif;padding:20px"><h1>모든 R 코드 실행 → 결과 저장</h1><p id="p">준비 중</p><pre id="log" style="white-space:pre-wrap"></pre><div id="app" hidden></div>
+<script>window.AIW = {};</script>
+<script src="../assets/data/course.js"></script><script src="../assets/data/part1.js"></script><script src="../assets/data/part2.js"></script><script src="../assets/data/part3.js"></script><script src="../assets/data/part4.js"></script><script src="../assets/data/files.js"></script><script src="../assets/rlab.js"></script>
+<script>
+(async function () {
+  var jobs = [], out = {}, img = {}, log = document.getElementById('log'), p = document.getElementById('p');
+  window.REPORT = { ok: 0, err: [], done: false };
+  LESSONS.forEach(function (L) { L.slides.forEach(function (s, i) { [].concat(s.widget || []).forEach(function (w) {
+    if (w.type !== 'r' || w.local) return;
+    if (w.sol) jobs.push([L.n + '-' + (i + 2) + ' 정답', w.sol]); else jobs.push([L.n + '-' + (i + 2), w.code]);
+  }); }); });
+  for (var k = 0; k < jobs.length; k++) {
+    p.textContent = (k + 1) + ' / ' + jobs.length + ' · ' + jobs[k][0];
+    try {
+      var r = await RLAB.run(jobs[k][1], function () { }, true), h = RLAB.hash(jobs[k][1]), names = [];
+      r.images.forEach(function (im, j) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); var n = h + '-' + j + '.webp'; img[n] = c.toDataURL('image/webp', .85).split(',')[1]; names.push(n); });
+      out[h] = { t: r.text }; if (names.length) out[h].i = names;
+      REPORT.ok++; log.textContent += '\n===== ' + jobs[k][0] + (names.length ? ' [그림 ' + names.length + ']' : '') + '\n' + r.text + '\n';
+    } catch (e) { REPORT.err.push(jobs[k][0] + ': ' + e.message); log.textContent += '\n!!!!! ' + jobs[k][0] + ' 오류: ' + e.message + '\n'; }
+  }
+  var s = await fetch('/__save', { method: 'POST', body: JSON.stringify({ out: out, img: img }) });
+  REPORT.done = await s.text(); p.textContent = '끝 · 성공 ' + REPORT.ok + ' · 오류 ' + REPORT.err.length + ' · ' + REPORT.done;
+})();
+</script></body></html>

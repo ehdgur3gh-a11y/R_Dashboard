@@ -1,0 +1,12 @@
+# 교재 PDF·강의자용 자료(저작권, 용량)와 인증키가 든 원자료는 올리지 않음
+/R/
+*.zip
+*.pdf
+# 개인 설정·비밀값
+.claude/
+.Renviron
+.env
+# R 임시 파일
+.Rhistory
+.RData
+.Rproj.user/
