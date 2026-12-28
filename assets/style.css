@@ -668,3 +668,5 @@ a.btn { text-decoration: none; }
 .layer-code b { color: #ffd38a; }
 .layer-code ~ .lab-read:empty { display: none; }
 @media (max-width: 600px) { .layer-code { white-space: pre-wrap; } .layer-code .ly { padding-left: 2.2em; text-indent: -2.2em; } .layer-code i { text-indent: 0; } }
+.fb, .ox-fb, .why { scroll-margin: 1em 0 1.2em; }
+@media (max-width: 1200px) { body.present .fb, body.present .ox-fb, body.present .why { scroll-margin-bottom: 5.5em; } }

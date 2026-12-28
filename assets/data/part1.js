@@ -169,6 +169,9 @@ mean(tmax[___])
         { text: '농가 주인의 메모', bin: 1, why: '자유로운 글자예요 (character).' },
         { text: '지역: 해안 / 평야 / 산간', bin: 2, why: '정해진 범주예요 (factor).' },
         { text: '재배방식: 관행 / 스마트', bin: 2, why: '집단을 나누는 변수는 요인형으로 다뤄요.' }] } },
+    { kicker: '3D', title: '그릇의 모양을 눈으로 보기', min: 10, layout: 'split-r',
+      html: LEAD('블록 하나가 값 하나, <b>색은 자료형</b>이에요. 네 그릇이 어떻게 다른지 비교해 보세요.') + '<ul><li><b>벡터</b>와 <b>행렬</b>은 한 가지 색만 담아요.</li><li><b>리스트</b>는 크기가 다른 것도 담아요.</li><li><b>데이터프레임</b>은 길이가 같은 벡터를 나란히 세운 표예요.</li></ul>' + NOTE('⑤와 ⑥에서 <b>열</b>과 <b>행</b>을 꺼내 보세요. 다음 장에서 같은 표를 코드로 만들어요.'),
+      widget: { type: 'boxes' } },
     { kicker: 'CREATE', title: '데이터프레임 만들고 꺼내기', min: 20, layout: 'stack',
       html: LEAD('열은 <code>$</code> 로, 행과 열은 <code>[행, 열]</code> 로 꺼내요. 쉼표 앞이 행, 뒤가 열이에요.'),
       widget: RC`

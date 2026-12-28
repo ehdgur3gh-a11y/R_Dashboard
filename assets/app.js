@@ -46,6 +46,9 @@
   var W = {};
 
   /* --- 객관식 퀴즈 --- */
+  /* 해설이 화면 아래에 가려지면 보이는 곳까지 밀어 올림 */
+  function reveal(e) { if (e && !e.hidden) e.scrollIntoView({ block: 'nearest' }); }
+
   W.quiz = function (w) {
     var box = el('div', 'w w-quiz');
     box.innerHTML = (w.q ? '<p class="q">Q. ' + w.q + '</p>' : '') +
@@ -62,6 +65,7 @@
         fb.hidden = false;
         fb.className = 'fb ' + (ok ? 'ok' : 'no');
         fb.innerHTML = ok ? '⭕ <b>정답!</b> ' + (w.explain || '') : '❌ <b>다시 생각해 볼까요?</b> ' + (w.hint || '다른 보기를 눌러 보세요.');
+        reveal(fb);
       });
     });
     return box;
@@ -84,6 +88,7 @@
           fb.hidden = false;
           fb.className = 'ox-fb ' + (ok ? 'ok' : 'no');
           fb.innerHTML = (ok ? '⭕ 정답' : '❌ 오답') + ' · 정답은 <b>' + it.a + '</b> — ' + it.e;
+          reveal(fb);
         });
       });
       box.appendChild(row);
@@ -135,7 +140,7 @@
           b.classList.add(ok ? 'right' : 'wrong');
           row.dataset.ok = ok ? '1' : '0';
           var why = row.querySelector('.why');
-          if (why) why.hidden = !ok;
+          if (why) { why.hidden = !ok; reveal(why); }
           score.textContent = qsa('.sort-item[data-ok="1"]', box).length;
         });
       });

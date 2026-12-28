@@ -114,6 +114,9 @@ c(평균만 = rmse(y, mean(farm$yield[idx])),
   회귀   = rmse(y, predict(reg, farm[-idx, ])))
 round(tree$variable.importance)
 ` },
+    { kicker: '3D', title: '회귀나무는 계단을 쌓는다', min: 10, layout: 'split-r',
+      html: LEAD('회귀분석은 매끈한 <b>평면</b>, 회귀나무는 <b>계단</b>으로 예측해요. 질문할 때마다 칸이 나뉘고, 칸의 높이는 그 안의 평균이에요.') + '<ul><li>질문을 늘리면 계단이 점점 잘아져요.</li><li><b>배운 자료</b>의 오차는 계속 줄어요.</li><li><b>안 본 농가</b>의 오차는 어디서 가장 작나요?</li></ul>' + NOTE('안 본 농가의 오차는 한 곳씩 빼고 만든 나무로 그곳을 맞혀 잰 RMSE(kg/10a)예요. 다시 커지면 <b>과적합</b>이에요.') + '<p class="small muted">농가 150곳을 기온과 일사량만으로 예측했어요.</p>',
+      widget: { type: 'stairs' } },
     { kicker: '실습 2', title: '가지치기로 단순하게', min: 32, layout: 'stack',
       html: LEAD('<b>cp</b>는 가지를 하나 더 뻗는 데 필요한 최소 개선 정도예요. cp가 클수록 나무가 작아져요. 교차검증 오차(xerror)가 가장 작은 cp에서 잘라요.'),
       widget: RC({ task: '교차검증 오차가 가장 작은 cp를 찾아 가지치기하세요.', title: 'R · 가지치기', sol: RS`

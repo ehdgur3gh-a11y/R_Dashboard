@@ -261,7 +261,7 @@
       var r = L.v.r, A = Math.abs(r);
       L.svg.innerHTML = frame([-3.5, 3.5], [-3.5, 3.5], 'x (표준화한 값)', '', function (X, Y) { return z.map(function (p) { return '<circle cx="' + X(p[0]) + '" cy="' + Y(r * p[0] + Math.sqrt(1 - r * r) * p[1]) + '" r="4" fill="#087f7c" opacity=".7"/>'; }).join(''); });
       L.read([['r', f(r)], ['r² (설명되는 비율)', f(r * r)]]);
-      L.say((A < .1 ? '직선 관계가 거의 없어요.' : A < .4 ? '약한 직선 관계예요.' : A < .7 ? '중간 정도의 직선 관계예요.' : '강한 직선 관계예요.') + (A >= .1 ? (r > 0 ? ' 함께 커져요.' : ' 하나가 커지면 다른 하나는 작아져요.') : '') + ' 구분 기준은 분야마다 달라요.');
+      L.say((A < .1 ? '직선 관계가 거의 없어요.' : A < .4 ? '약한 직선 관계예요.' : A < .7 ? '중간 정도의 직선 관계예요.' : '강한 직선 관계예요.') + (A >= .1 ? (r > 0 ? ' 함께 커져요.' : ' 반대로 움직여요.') : '') + ' (기준은 분야마다 달라요)');
     };
     L.draw(); return L.box;
   };
@@ -290,7 +290,7 @@
     L.svg.addEventListener('pointerdown', function (e) { stop(); drag = [e.clientX, e.clientY, v.yaw, v.tilt]; try { L.svg.setPointerCapture(e.pointerId); } catch (err) { } });
     L.svg.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(L.tiltMax || 40, drag[3]);
+      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(L.tiltMax || 25, drag[3]);
       L.set('yaw', Math.round(L.yawMax ? Math.max(-L.yawMax, Math.min(L.yawMax, y)) : ((y + 180) % 360 + 360) % 360 - 180));
       if (e.pointerType === 'mouse') v.tilt = Math.max(0, Math.min(top, drag[3] + (e.clientY - drag[1]) * .3));
       else if (drag[3] < 12) v.tilt = Math.min(12, drag[3] + Math.abs(e.clientX - drag[0]) * .2);
@@ -627,7 +627,7 @@
       { t: '③ 색', v: open(0.5), say: '층은 그대로이고 <b>연결만 하나</b> 늘었어요. 범례는 저절로 생겨요.' },
       { t: '④ 추세선', v: open(1), say: '모양은 여러 층을 겹칠 수 있어요. 색을 연결해서 <b>지역마다</b> 선이 하나씩 생겨요.' },
       { t: '⑤ 이름', v: open(1.5), say: '열 이름이던 축 제목이 <b>단위가 있는 이름</b>으로 바뀌었어요.' },
-      { t: '⑥ 겹치기', v: { yaw: 0, tilt: 0, gap: 0, zoom: 1.4, mid: 1.5 }, say: '층을 모두 겹치면 <b>그래프 하나</b>가 완성돼요!' }];
+      { t: '⑥ 겹치기', v: { yaw: 0, tilt: 0, gap: 0, zoom: 1.24, mid: 1.5 }, say: '층을 모두 겹치면 <b>그래프 하나</b>가 완성돼요!' }];
 
     L.draw = function () {
       var v = L.v, st = L.step, a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), z = v.zoom, col = st >= 2, named = st >= 4, on = [true, st >= 1, st >= 3, named], n = on.filter(Boolean).length, s = '', i;
@@ -661,6 +661,182 @@
     };
     L.box.info = function () { return { fits: FITS, rx: rx, ry: ry }; };
     turn3d(L, STEP, 'gap', -1, '①~⑥ 차례로 누르기');
+    return L.box;
+  };
+
+  /* 새 3D 그림들이 함께 쓰는 투영과 도형 */
+  function cam(v, CX, CY, KX, KY, pk) {
+    var a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, c = { ca: Math.cos(a), sa: Math.sin(a), cb: Math.cos(b), sb: Math.sin(b) };
+    c.pr = function (x, y, z) { var d = z * c.ca - x * c.sa, e = d * c.cb - y * c.sb, k = 1 / (1 + (pk || 0) * e); return [CX + (x * c.ca + z * c.sa) * KX * k, CY - (y * c.cb + d * c.sb) * KY * k, k, e]; };
+    c.pts = function (q) { return q.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); };
+    c.poly = function (q, s) { return '<polygon points="' + c.pts(q) + '" ' + s + '/>'; };
+    c.path = function (q, s) { return '<polyline points="' + c.pts(q) + '" fill="none" ' + s + '/>'; };
+    // 바닥 상자의 앞쪽 모서리에서 바깥으로 밀어낸 글자
+    c.edge = function (alongX, t, d, txt, bold) {
+      var o = alongX ? (c.ca >= 0 ? -1 : 1) : (c.sa >= 0 ? 1 : -1), p = alongX ? c.pr(t, -1, o) : c.pr(o, -1, t), q0 = alongX ? c.pr(-1, -1, o) : c.pr(o, -1, -1), q1 = alongX ? c.pr(1, -1, o) : c.pr(o, -1, 1), m = c.pr(0, -1, 0);
+      if (Math.abs(alongX ? c.ca : c.sa) < .3) return '';
+      var ux = q0[1] - q1[1], uy = q1[0] - q0[0], n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
+      if (ux * (q0[0] - m[0]) + uy * (q0[1] - m[1]) < 0) { ux = -ux; uy = -uy; }
+      d += (bold ? 16 : 3) * Math.abs(ux);
+      return '<text x="' + (p[0] + ux * d).toFixed(1) + '" y="' + (p[1] + uy * d + 4).toFixed(1) + '" text-anchor="middle" style="' + (bold ? 'font-weight:700' : 'font-size:11px') + '">' + txt + '</text>';
+    };
+    return c;
+  }
+
+  /* 자료 그릇 네 가지: 벡터·행렬·리스트·데이터프레임을 블록으로 */
+  W.boxes = function () {
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['gap', '벌리기', 0, 1, .05, .3], ['yaw', '돌리기 (°)', -50, 50, 5, 28]], '벌리고 돌려 보기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 236'); L.svg.setAttribute('aria-label', 'R의 자료 그릇 네 가지를 블록으로 나타낸 3D 그림'); L.svg.classList.add('low');
+    L.yawMax = 50; L.tiltMax = 28;
+    var code = el('pre', 'layer-code'); code.style.minHeight = '3.7em'; L.box.insertBefore(code, L.box.querySelector('.lab-read'));
+    function at(gap, pull) { return { yaw: 28, tilt: 18, gap: gap, pull: pull }; }
+    var STEP = [
+      { t: '① 벡터', v: at(.3, 0), c: 'tmax &lt;- c(31.2, 33.5, 34.1)', say: '블록을 <b>한 줄</b>로 이었어요. 색이 모두 같아요 = 자료형이 하나예요.' },
+      { t: '② 행렬', v: at(.1, 0), c: 'm &lt;- matrix(c(31.2, 33.5, 34.1,\n              22.4, 24.0, 25.1), nrow = 3)', say: '<b>가로세로</b>로 쌓았어요. 여전히 한 가지 색(자료형)만 들어가요.' },
+      { t: '③ 리스트', v: at(.6, 0), c: 's &lt;- list(site = "A지점", tmax = tmax,\n          m = m)', say: '칸마다 <b>종류도 크기도 달라도</b> 되는 서랍장이에요.' },
+      { t: '④ 데이터프레임', v: at(.3, 0), c: 'wx &lt;- data.frame(day = c("월", "화", "수"),\n  tmax = c(31.2, 33.5, 34.1),\n  rain = c(0, 0, 12.5))', say: '<b>길이가 같은 벡터</b>를 옆으로 세웠어요. 열마다 색은 달라도 되고, 한 열 안은 같은 색이에요.' },
+      { t: '⑤ 열 꺼내기', v: at(.3, 1), c: 'wx$tmax\n[1] 31.2 33.5 34.1', say: '<b>$</b> 로 열 하나를 뽑으면 다시 <b>벡터</b>가 돼요.' },
+      { t: '⑥ 행 꺼내기', v: at(.1, 1), c: 'wx[2, ]\n  day tmax rain\n2  화 33.5    0', say: '쉼표 <b>앞</b>에 번호를 쓰면 행이 나와요. 여러 색이 섞여서 여전히 <b>데이터프레임</b>이에요.' }];
+    var NUM = ['#ffb35c', '#e8903a', '#ffd19b'], CHR = ['#86a8ff', '#5c80e0', '#b5caff'], H = 34, D = 34;
+    L.draw = function () {
+      var v = L.v, st = L.step || 0, g = v.gap, B = [], T = [], W0 = 62, i, j;
+      function b(x, y, t, col, w, z, dim) { B.push({ x: x, y: y, z: z || 0, w: w || W0, t: t, c: col, dim: dim }); }
+      function lb(x, y, t, z, end, dim) { T.push([x, y, t, z || 0, end, dim]); }
+      var A = ['31.2', '33.5', '34.1'], M = [A, ['22.4', '24.0', '25.1']];
+      if (st === 0) A.forEach(function (t, k) { var x = (k - 1) * (W0 + g * 40); b(x, 0, t, NUM); lb(x, -36, '[' + (k + 1) + ']'); });
+      if (st === 1) { for (i = 0; i < 3; i++) for (j = 0; j < 2; j++) b((j - .5) * (W0 + g * 40), (1 - i) * (H + g * 22), M[j][i], NUM); for (i = 0; i < 3; i++) lb(-W0 - g * 20 - 8, (1 - i) * (H + g * 22) - 4, '[' + (i + 1) + ', ]', 0, 1); for (j = 0; j < 2; j++) lb((j - .5) * (W0 + g * 40), 1.5 * H + g * 22 + 22, '[ ,' + (j + 1) + ']'); }
+      if (st === 2) {
+        var h2 = H + g * 17, y0 = 1.5 * h2 - 9;
+        b(-46, y0, 'A지점', CHR, 96); A.forEach(function (t, k) { b(-64 + k * W0, y0 - h2, t, NUM); });
+        for (i = 0; i < 3; i++) for (j = 0; j < 2; j++) b(-64 + j * W0 + 0, y0 - 2 * h2 - i * 24, M[j][i], NUM, 0, 0);
+        B.slice(4).forEach(function (o) { o.h = 24; });
+        ['$site', '$tmax', '$m'].forEach(function (t, k) { lb(-106, y0 - k * h2 - (k === 2 ? 28 : 4), t, 0, 1); });
+      }
+      if (st > 2) {
+        var C = [['월', '화', '수'], A, ['0', '0', '12.5']], N = ['day', 'tmax', 'rain'], sx = W0 + g * 44;
+        for (j = 0; j < 3; j++) {
+          var cp = st === 4 && j === 1 ? v.pull : 0, cd = st === 4 && j !== 1;
+          for (i = 0; i < 3; i++) { var rp = st === 5 && i === 1 ? v.pull : 0; b((j - 1) * sx, (1 - i) * H + cp * 22 - 8, C[j][i], j ? NUM : CHR, 0, -(cp + rp) * 60, cd || (st === 5 && i !== 1)); }
+          lb((j - 1) * sx, 1.5 * H + 14 + cp * 22, N[j], -cp * 60, 0, cd);
+        }
+        for (i = 0; i < 3; i++) if (st !== 5 || i === 1) lb(-sx - 40, (1 - i) * H - 12, String(i + 1), st === 5 ? -60 * v.pull : 0, 1, st === 4);
+      }
+      var c = cam(v, VW / 2 + (st === 4 || st === 5 ? 18 * v.pull : st === 2 ? 14 : 0), st === 2 ? 116 : 118, st === 2 ? 1 : 1.12, st === 2 ? 1 : 1.12), K = st === 2 ? 1 : 1.12, side = c.sa >= 0 ? 1 : -1, s = '';
+      B.sort(function (p, q) { return q.z - p.z || p.y - q.y || (p.x - q.x) * side; });
+      B.forEach(function (o) {
+        var w = o.w / 2, h = (o.h || H) / 2, d = D / 2, x = o.x, y = o.y, z = o.z, p = c.pr, e = 'stroke="#fff" stroke-width="1.2" stroke-linejoin="round"', q = p(x, y, z - d);
+        s += '<g opacity="' + (o.dim ? 1 - .72 * v.pull : 1) + '">' + c.poly([p(x - w, y + h, z - d), p(x + w, y + h, z - d), p(x + w, y + h, z + d), p(x - w, y + h, z + d)], 'fill="' + o.c[2] + '" ' + e) +
+          c.poly([p(x + side * w, y - h, z - d), p(x + side * w, y + h, z - d), p(x + side * w, y + h, z + d), p(x + side * w, y - h, z + d)], 'fill="' + o.c[1] + '" ' + e) +
+          c.poly([p(x - w, y - h, z - d), p(x + w, y - h, z - d), p(x + w, y + h, z - d), p(x - w, y + h, z - d)], 'fill="' + o.c[0] + '" ' + e) +
+          '<text transform="matrix(' + [c.ca * K, c.sa * c.sb * K, 0, c.cb * K, q[0], q[1]].map(function (n) { return n.toFixed(3); }).join(' ') + ')" y="5" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#172033">' + o.t + '</text></g>';
+      });
+      T.forEach(function (o) { var q = c.pr(o[0], o[1], o[3] - D / 2); s += '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" text-anchor="' + (o[4] ? 'end' : 'middle') + '" opacity="' + (o[5] ? 1 - .72 * v.pull : 1) + '" style="font-size:13px;font-weight:700;fill:#53617d">' + o[2] + '</text>'; });
+      s += '<rect x="8" y="8" width="13" height="13" rx="3" fill="' + NUM[0] + '"/><text x="26" y="19">숫자형</text><rect x="74" y="8" width="13" height="13" rx="3" fill="' + CHR[0] + '"/><text x="92" y="19">문자형</text>';
+      L.svg.innerHTML = s; code.innerHTML = STEP[st].c;
+    };
+    turn3d(L, STEP, 'gap', -1, '①~⑥ 차례로 누르기');
+    return L.box;
+  };
+
+  /* 최소제곱: 직선마다 SSE를 높이로 세운 골짜기 */
+  W.valley = function (w) {
+    var P = w.pts, n = P.length, mx = mean(P.map(function (p) { return p[0]; })), my = mean(P.map(function (p) { return p[1]; })), sxy = 0, sxx = 0;
+    P.forEach(function (p) { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
+    var B = sxy / sxx, A = my - B * mx;
+    function sse(a, b) { return P.reduce(function (s, p) { var e = p[1] - a - b * p[0]; return s + e * e; }, 0); }
+    var A0 = 8, B0 = .7, BS = P.reduce(function (s, p) { return s + p[0] * (p[1] - A0); }, 0) / P.reduce(function (s, p) { return s + p[0] * p[0]; }, 0);   // a = 8일 때 가장 좋은 기울기
+    var RA = [0, 52], RB = [.6, 1.6], TOP = 32000, nx = scale(RA[0], RA[1], -1, 1), nz = scale(RB[0], RB[1], -1, 1), ny = scale(0, TOP, -.85, 1);
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['a', '절편 a', 0, 52, .5, A0], ['b', '기울기 b', .6, 1.6, .01, B0], ['yaw', '돌리기 (°)', -180, 180, 5, 30]], '막대로 공 굴리고 돌리기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 262'); L.svg.setAttribute('aria-label', '절편과 기울기에 따른 오차제곱합을 높이로 나타낸 3D 골짜기'); L.tiltMax = 32;
+    var STEP = [
+      { t: '① 아무 직선', v: { a: A0, b: B0, yaw: 30, tilt: 30 }, say: '오른쪽 <b>직선 하나</b>가 왼쪽의 <b>공 하나</b>예요. 잘 안 맞는 직선이라 공이 높은 곳에 있어요.' },
+      { t: '② 기울기만 맞추기', v: { a: A0, b: BS, yaw: 62, tilt: 24 }, say: '절편은 두고 <b>기울기만</b> 바꿔 내려갔어요. 하지만 아직 가장 낮은 바닥은 아니에요.' },
+      { t: '③ 바닥까지 가기', v: { a: A, b: B, yaw: 45, tilt: 32 }, say: '절편과 기울기를 <b>함께</b> 바꿔 가장 낮은 곳에 왔어요. 여기가 <b>최소제곱 직선</b>이에요!' }];
+    var free = false;
+    L.box.addEventListener('input', function (e) { if (/^[ab]$/.test(e.target.dataset.k)) { free = true; L.say(sse(L.v.a, L.v.b) < sse(A, B) * 1.2 ? '바닥에 거의 다 왔어요!' : '공을 굴려 <b>가장 낮은 곳</b>을 찾아보세요.'); L.draw(); } });
+    L.btns.addEventListener('click', function () { free = false; }, true);
+    L.draw = function () {
+      var v = L.v, c = cam(v, 158, 121, 92, 77, .1), s = '', Q = [], N = 16, i, j, st = L.step || 0;
+      function at(a, b, up) { return c.pr(nx(a), ny(sse(a, b)) + (up || 0), nz(b)); }
+      function seg(a0, b0, a1, b1) { var q = []; for (var k = 0; k <= 24; k++) q.push(at(a0 + (a1 - a0) * k / 24, b0 + (b1 - b0) * k / 24, .015)); return q; }
+      s += c.poly([c.pr(-1, -1, -1), c.pr(1, -1, -1), c.pr(1, -1, 1), c.pr(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"');
+      function ga(k) { return RA[0] + (RA[1] - RA[0]) * k / N; } function gb(k) { return RB[0] + (RB[1] - RB[0]) * k / N; }
+      for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
+        var q = [at(ga(i), gb(j)), at(ga(i + 1), gb(j)), at(ga(i + 1), gb(j + 1)), at(ga(i), gb(j + 1))], h = Math.min(1, Math.sqrt(sse(ga(i + .5), gb(j + .5)) / TOP));
+        Q.push([(q[0][3] + q[1][3] + q[2][3] + q[3][3]) / 4, c.poly(q, 'fill="hsl(' + Math.round(170 + 60 * h) + ',' + Math.round(55 + 15 * h) + '%,' + Math.round(84 - 34 * h) + '%)" fill-opacity=".82" stroke="#fff" stroke-width=".6"')]);
+      }
+      s += Q.sort(function (p, q) { return q[0] - p[0]; }).map(function (p) { return p[1]; }).join('');
+      if (st === 1 && !free) s += c.path(seg(A0, RB[0], A0, RB[1]), 'stroke="#172033" stroke-width="1.6" stroke-dasharray="4 3"');
+      if (st > 0 && !free) s += c.path(seg(A0, B0, A0, st === 1 ? v.b : BS), 'stroke="#e0265e" stroke-width="3" stroke-linecap="round"');
+      if (st === 2 && !free) s += c.path(seg(A0, BS, v.a, v.b), 'stroke="#e0265e" stroke-width="3" stroke-linecap="round"');
+      var o = at(v.a, v.b, .05), g = c.pr(nx(v.a), -1, nz(v.b)), S = sse(v.a, v.b);
+      s += '<circle cx="' + o[0].toFixed(1) + '" cy="' + o[1].toFixed(1) + '" r="7.5" fill="#ff5a36" stroke="#fff" stroke-width="2"/>';
+      s += c.edge(true, 0, 14, '절편 a', true) + c.edge(false, 0, 14, '기울기 b', true) + '<text x="8" y="15" style="font-weight:700">높이 = SSE</text>';
+      // 오른쪽: 같은 a, b로 그린 직선
+      var X = scale(0, 105, 326, 468), Y = scale(0, 160, 196, 46), y1 = v.a, y2 = v.a + v.b * 105, cx2 = y2 > 160 ? (160 - v.a) / v.b : 105;
+      s += '<text x="397" y="36" text-anchor="middle" style="font-weight:700">이 공의 직선</text><rect x="326" y="46" width="142" height="150" fill="#fff" stroke="#d5dbe8"/>';
+      s += P.map(function (p) { return '<line x1="' + X(p[0]) + '" x2="' + X(p[0]) + '" y1="' + Y(p[1]) + '" y2="' + Math.max(46, Y(v.a + v.b * p[0])) + '" stroke="#e0265e" stroke-width="1.8" opacity=".6"/><circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="3.6" fill="#2b59e8"/>'; }).join('') + '<line x1="326" x2="' + X(cx2) + '" y1="' + Y(y1) + '" y2="' + Y(v.a + v.b * cx2) + '" stroke="#172033" stroke-width="2.2"/><text x="397" y="212" text-anchor="middle" style="font-size:11px">x</text>';
+      L.svg.innerHTML = s;
+      L.read([['ŷ =', f(v.a, 1) + ' + ' + f(v.b) + 'x'], ['SSE', Math.round(S).toLocaleString()], ['최소', Math.round(sse(A, B)).toLocaleString()]]);
+    };
+    L.box.info = function () { return { a: A, b: B, sse: sse(A, B), bs: BS, start: sse(A0, B0), mid: sse(A0, BS) }; };
+    turn3d(L, STEP, 'yaw', -1, '①②③ 차례로 누르기');
+    return L.box;
+  };
+
+  /* 회귀나무: 질문할 때마다 늘어나는 계단 (rpart의 minsplit = 20, minbucket = 7, cp = 0과 같은 규칙) */
+  W.stairs = function () {
+    var T = window.R_FILES['farm.csv'].trim().split(/\r?\n/).map(function (r) { return r.replace(/"/g, '').split(','); }), H = T.shift();
+    var P = T.map(function (r) { return [+r[H.indexOf('temp')], +r[H.indexOf('solar')], +r[H.indexOf('yield')]]; });
+    function grow(p, d) {
+      var m = mean(p.map(function (q) { return q[2]; })), t = { m: m, n: p.length, p: p }, best = 1e-9;
+      if (!d || p.length < 20) return t;
+      [0, 1].forEach(function (k) {
+        var q = p.slice().sort(function (u, w) { return u[k] - w[k]; }), sl = 0;
+        for (var i = 1; i < q.length; i++) {
+          sl += q[i - 1][2] - m; if (i < 7 || q.length - i < 7 || q[i][k] === q[i - 1][k]) continue;
+          var g = sl * sl / i + sl * sl / (q.length - i); if (g > best + 1e-9) { best = g; t.k = k; t.c = (q[i][k] + q[i - 1][k]) / 2; }
+        }
+      });
+      if (t.c != null) { t.l = grow(p.filter(function (q) { return q[t.k] < t.c; }), d - 1); t.r = grow(p.filter(function (q) { return q[t.k] >= t.c; }), d - 1); }
+      return t;
+    }
+    function hat(t, q) { while (t.l) t = q[t.k] < t.c ? t.l : t.r; return t.m; }
+    function leaves(t) { return t.l ? leaves(t.l) + leaves(t.r) : 1; }
+    function rmse(e) { return Math.sqrt(mean(e.map(function (x) { return x * x; }))); }
+    var FIT = [0, 1, 2, 3, 4, 5].map(function (d) {
+      var t = grow(P, d);
+      return { t: t, n: leaves(t), train: rmse(P.map(function (q) { return q[2] - hat(t, q); })), loo: rmse(P.map(function (q, i) { return q[2] - hat(grow(P.filter(function (_, j) { return j !== i; }), d), q); })) };
+    });
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['depth', '질문 단계', 0, 5, 1, 0], ['yaw', '돌리기 (°)', -180, 180, 5, 35]], '질문을 늘리고 돌리기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 290'); L.svg.setAttribute('aria-label', '회귀나무의 예측값을 계단 높이로 나타낸 3D 그림'); L.tiltMax = 34;
+    var V = { yaw: 35, tilt: 26 }, GO = [0, 1, 2, 5], STEP = [{ t: '① 평균 하나', v: V }, { t: '② 질문 1번', v: V }, { t: '③ 질문 2단계', v: V }, { t: '④ 질문 5단계', v: V }];
+    var SAY = ['질문이 없으면 모든 농가를 <b>평균 하나</b>로 예측해요. 평평한 바닥이에요.', '“일사량이 16.15보다 적은가?” 질문 하나로 <b>계단 두 칸</b>이 됐어요.', '안 본 농가의 오차가 <b>가장 작아요</b>. 여기서 멈추는 편이 좋아요.', '배운 자료의 오차는 줄었지만 안 본 농가의 오차는 <b>다시 커졌어요</b>.'];
+    var RX = [21, 27], RZ = [11, 20], nx = scale(21, 27, -1, 1), nz = scale(11, 20, -1, 1), ny = scale(430, 620, -1, .95);
+    L.draw = function () {
+      var v = L.v, dp = Math.round(v.depth), F = FIT[dp], c = cam(v, VW / 2 + 6, 124, 138, 90, .12), s = c.poly([c.pr(-1, -1, -1), c.pr(1, -1, -1), c.pr(1, -1, 1), c.pr(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"');
+      (function walk(t, x0, x1, z0, z1) {
+        if (t.l) {   // 먼 쪽 칸부터 그려서 가까운 칸이 앞을 가리게 함
+          var cut = t.k ? nz(t.c) : nx(t.c), a = t.k ? [t.l, x0, x1, z0, cut] : [t.l, x0, cut, z0, z1], b = t.k ? [t.r, x0, x1, cut, z1] : [t.r, cut, x1, z0, z1];
+          var lowNear = t.k ? c.ca >= 0 : c.sa < 0;
+          (lowNear ? [b, a] : [a, b]).forEach(function (q) { walk.apply(null, q); }); return;
+        }
+        var y = ny(t.m), h = Math.max(0, Math.min(1, (t.m - 475) / 80)), hue = 'hsl(222,', e = 'stroke="#fff" stroke-width="1" stroke-linejoin="round"', zf = c.ca >= 0 ? z0 : z1, xf = c.sa >= 0 ? x1 : x0, li = 82 - 34 * h, p = c.pr;
+        s += c.poly([p(x0, -1, zf), p(x1, -1, zf), p(x1, y, zf), p(x0, y, zf)], 'fill="' + hue + '45%,' + (li - 8).toFixed(0) + '%)" fill-opacity=".9" ' + e) + c.poly([p(xf, -1, z0), p(xf, -1, z1), p(xf, y, z1), p(xf, y, z0)], 'fill="' + hue + '40%,' + (li - 16).toFixed(0) + '%)" fill-opacity=".9" ' + e) + c.poly([p(x0, y, z0), p(x1, y, z0), p(x1, y, z1), p(x0, y, z1)], 'fill="' + hue + '75%,' + li.toFixed(0) + '%)" fill-opacity=".92" ' + e);
+        t.p.map(function (q) { return [p(nx(q[0]), ny(q[2]), nz(q[1])), q[2] >= t.m, p(nx(q[0]), y, nz(q[1]))]; }).sort(function (u, w) { return w[0][3] - u[0][3]; }).forEach(function (q) {
+          if (q[1]) s += c.path([q[0], q[2]], 'stroke="#e0265e" stroke-opacity=".45"');
+          s += '<circle cx="' + q[0][0].toFixed(1) + '" cy="' + q[0][1].toFixed(1) + '" r="3.4" fill="#ff7a3d" stroke="#fff" stroke-width=".7" opacity="' + (q[1] ? 1 : .3) + '"/>';
+        });
+      })(F.t, -1, 1, -1, 1);
+      [22, 24, 26].forEach(function (t) { s += c.edge(true, nx(t), 11, t); }); [12, 14, 16, 18].forEach(function (t) { s += c.edge(false, nz(t), 11, t); });
+      s += c.edge(true, 0, 27, '기온 (℃)', true) + c.edge(false, 0, 27, '일사량', true) + '<text x="8" y="16" style="font-weight:700">높이 = 예측 수량</text>';
+      L.svg.innerHTML = s;
+      L.read([['계단(잎)', F.n + '칸'], ['배운 자료 오차', f(F.train, 1)], ['안 본 농가 오차', f(F.loo, 1)]]);
+      L.say(SAY[Math.min(3, dp)]);
+    };
+    L.box.info = function () { return FIT.map(function (x) { return [x.n, +x.train.toFixed(3), +x.loo.toFixed(3)]; }); };
+    turn3d(L, STEP, 'depth', -1, '①~④ 차례로 누르기');
+    L.btns.addEventListener('click', function () { L.set('depth', GO[L.step]); L.draw(); });
     return L.box;
   };
 
