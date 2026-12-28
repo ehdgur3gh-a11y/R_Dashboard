@@ -39,6 +39,7 @@ node tools/serve.cjs 5180
 ```
 
 - 미리보기: <http://localhost:5180>
+- 자주 나는 R 오류의 한국어 도움말은 `assets/rlab.js`의 `TIPS`에 있습니다. 한 줄씩 더하거나 고치면 됩니다.
 - R 코드를 고쳤다면 <http://localhost:5180/tools/outputs.html>을 열어 두세요. 모든 코드를 실행해 결과를 저장하고, 끝나면 성공·오류 개수를 보여 줍니다.
 - `node tools/make-data.cjs`는 가상 자료를 새로 만듭니다. 실행했다면 결과도 다시 만드세요.
 

@@ -63,6 +63,44 @@
   }
   window.RLAB = { run: runR, hash: hash, kill: kill };
 
+  /* ---------- 자주 나는 오류의 한국어 도움말 (위에서부터 처음 맞는 것 하나) ---------- */
+  var TIPS = [
+    [/object '(.+?)' not found/, '<b>$1</b> 이름을 찾지 못했어요. 철자와 대소문자를 확인하세요. 글자라면 따옴표로 감싸고, 직접 만든 이름이라면 만드는 줄부터 실행하세요.'],
+    [/could not find function "(.+?)"/, '<b>$1()</b> 함수를 찾지 못했어요. 철자와 대소문자를 확인하세요. 패키지 함수라면 <code>library()</code> 줄이 필요해요.'],
+    [/there is no package called .(.+?)[’'"]/, '<b>$1</b> 패키지를 찾지 못했어요. 이름의 철자를 확인하세요.'],
+    [/unexpected end of input/, '코드가 끝나지 않았어요. 닫는 괄호 <code>)</code> <code>}</code> 가 빠졌거나, 마지막이 <code>+</code> <code>,</code> 로 끝났는지 보세요.'],
+    [/INCOMPLETE_STRING/, '따옴표가 닫히지 않았어요. 여는 따옴표와 닫는 따옴표가 짝이 맞는지 보세요.'],
+    [/unexpected input/, 'R이 모르는 기호가 있어요. 둥근 따옴표(“ ”)를 곧은 따옴표(")로 바꾸고, 한글 입력 상태로 쓴 기호가 있는지 보세요.'],
+    [/unexpected 'else'/, '<code>else</code> 는 닫는 중괄호 <code>}</code> 와 같은 줄에 쓰세요.'],
+    [/unexpected '([)\]}])'/, '닫는 괄호 <code>$1</code> 가 하나 더 있거나, 여는 괄호가 빠졌어요.'],
+    [/unexpected (symbol|numeric constant|string constant)/, '바로 앞에 쉼표나 <code>+</code> 같은 기호가 빠졌는지 보세요. 줄의 첫 글자에서 났다면 윗줄의 괄호를 닫았는지 보세요.'],
+    [/unexpected/, '그 자리에 올 수 없는 기호가 있어요. 바로 앞의 괄호·쉼표·따옴표를 확인하세요.'],
+    [/undefined columns selected/, '그런 이름의 열이 없어요. <code>names(자료)</code> 로 열 이름을 확인하세요.'],
+    [/Problem while computing aesthetics/, '<code>aes()</code> 안의 열 이름을 확인하세요. <code>names(자료)</code> 로 볼 수 있어요.'],
+    [/In argument:/, '괄호 안의 열 이름과 식을 확인하세요. 열 이름은 <code>names(자료)</code> 로 볼 수 있어요.'],
+    [/We detected a named input/, '같은지 비교할 때는 <code>=</code> 가 아니라 <code>==</code> 를 써요.'],
+    [/Cannot use .\+. with a single argument/, '<code>+</code> 는 줄의 맨 앞이 아니라 앞줄의 맨 끝에 쓰세요.'],
+    [/subscript out of bounds/, '없는 위치나 이름을 골랐어요. 자료의 크기와 이름을 확인하세요.'],
+    [/cannot open (file|the connection)/, '파일을 찾지 못했어요. 파일 이름을 확인하세요. <code>list.files()</code> 로 폴더 안의 파일을 볼 수 있어요.'],
+    [/non-numeric argument/, '숫자가 아닌 값으로 계산했어요. 따옴표로 감싼 숫자나 글자 열이 섞였는지 보세요.'],
+    [/differing number of rows|same length|variable lengths differ|replacement has/, '함께 쓰는 자료의 길이가 서로 달라요. 개수를 <code>length()</code> 로 확인하고, <code>$</code> 뒤의 열 이름에 틀린 글자가 없는지도 보세요.'],
+    [/missing value where TRUE\/FALSE needed/, '<code>if</code> 의 조건에 빈 값(NA)이 들어갔어요. <code>is.na()</code> 로 먼저 확인하세요.'],
+    [/condition has length > 1/, '<code>if</code> 는 값 하나만 판단해요. 여러 값은 <code>ifelse()</code> 를 쓰세요.'],
+    [/argument "(.+?)" is missing/, '함수에 꼭 필요한 재료가 빠졌어요(<b>$1</b>). 괄호 안을 채우세요.'],
+    [/unused argument/, '이 함수에 없는 재료를 넣었어요. 재료 이름의 철자와 쉼표를 확인하세요.'],
+    [/exactly 2 levels/, 't-검정은 두 집단만 비교해요. 집단이 셋 이상이면 분산분석 <code>aov()</code> 를 쓰세요.'],
+    [/'closure' is not subsettable/, '함수 이름을 자료처럼 썼어요. 자료 이름이 맞는지, 자료를 먼저 만들었는지 보세요.'],
+    [/\$ operator is invalid/, '<code>$</code> 는 데이터프레임이나 리스트에만 써요. 벡터는 <code>[ ]</code> 로 골라요.']
+  ];
+  function tip(msg) {
+    for (var i = 0; i < TIPS.length; i++) {
+      var m = msg.match(TIPS[i][0]); if (!m) continue;
+      var ln = /unexpected/.test(m[0]) && !/end of input/.test(m[0]) && msg.match(/<text>:(\d+):/);
+      return el('p', 'rc-tip', '💡 ' + (ln ? '<b>' + ln[1] + '번째 줄</b>: ' : '') + TIPS[i][1].replace('$1', function () { return esc(m[1]); }));
+    }
+    return null;
+  }
+
   function paint(code) {
     var re = /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(function|if|else|for|while|repeat|break|next|in|TRUE|FALSE|NA|NULL)\b|\b([A-Za-z][\w.]*)(?=\()|\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b/g, o = '', p = 0, m;
     while ((m = re.exec(code))) { o += esc(code.slice(p, m.index)) + '<span class="' + (m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : m[4] ? 'f' : 'n') + '">' + esc(m[0]) + '</span>'; p = re.lastIndex; }
@@ -108,6 +146,7 @@
       try {
         var r = await Promise.race([runR(ta.value, function (s) { place(false); out.innerHTML = '<div class="rc-lab">⏳ ' + s + '</div>'; }), stopped]);
         out.innerHTML = /^Error/m.test(r.text) ? '<div class="rc-lab err">⚠ 오류가 났어요. 메시지를 읽고 고쳐 보세요.</div>' : '<div class="rc-lab live">✔ 방금 실행한 결과</div>';
+        var h = /^Error/m.test(r.text) && tip(r.text.slice(r.text.search(/^(Warning in file|Error)/m))); if (h) out.appendChild(h);
         if (r.text) { var p = el('pre'); p.textContent = r.text; out.appendChild(p); }
         var at = place(r.images.length && r.text);
         r.images.forEach(function (im) { var c = el('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); at.appendChild(c); });
@@ -116,6 +155,7 @@
         var net = /import|fetch|network|load/i.test(e.message) && !inst;
         if (!e.message) kill();   // R 자체가 꺼진 경우: 다음 실행에서 새로 시작
         out.innerHTML = '<div class="rc-lab err">⚠ 오류</div>';
+        var hint = !net && e.message && tip(e.message); if (hint) out.appendChild(hint);
         var q = el('pre', 'err'); q.textContent = net ? 'R을 내려받지 못했어요. 인터넷 연결을 확인하거나 RStudio에서 실행하세요.' : e.message || 'R이 멈췄어요. ▶ 실행을 다시 누르면 새로 시작해요.'; out.appendChild(q);
       }
       stale(); busy = 0; btn.textContent = '▶ 실행'; btn.classList.remove('stop');
