@@ -20,7 +20,7 @@ window.LESSONS.push(
       html: LEAD('새 점에서 가장 가까운 <b>k개</b>를 찾아 다수결로 정해요.') + '<ul><li>k가 너무 작으면 <b>튀는 값</b>에 흔들려요.</li><li>k가 너무 크면 <b>세밀한 경계</b>가 뭉개져요.</li></ul>' + NOTE('거리를 재는 방법이라 <b>단위 맞추기(표준화)</b>가 중요해요. 강수(수백 mm)와 기온(수십 ℃)을 그대로 넣으면 강수가 거리를 좌우해요.', 'warn'),
       widget: { type: 'knn' } },
     { kicker: '실습 1', title: '붓꽃 품종 분류하기', min: 28, layout: 'stack',
-      html: LEAD('<b>iris</b>: 붓꽃 3품종 150송이의 꽃받침·꽃잎 길이와 너비(cm)예요. 표준화 기준은 <b>훈련 자료에서만</b> 구해요.'),
+      html: LEAD('<b>iris</b>: 붓꽃 3품종 150송이의 꽃받침·꽃잎 길이와 너비(cm)예요. 표준화 기준은 <b>훈련 자료에서만</b> 구해요.') + '<p><code>sample(1:150, 105)</code>는 1~150에서 번호 105개를 무작위로 뽑아요. <code>x[idx, ]</code>는 뽑힌 행(훈련), <code>x[-idx, ]</code>는 <b>그 행을 뺀 나머지</b>(검증)예요. <code>diag()</code>는 표의 대각선, 곧 맞힌 수예요.</p>',
       widget: RC`
 library(class)
 set.seed(1234)
@@ -80,7 +80,7 @@ plot(ks, acc, type = "b", xlab = "이웃 수 k",
       html: LEAD('“기온이 25℃보다 높은가?” 같은 질문으로 자료를 둘로 나누고, 이를 되풀이해요.') + '<ul><li><b>뿌리</b>: 첫 질문</li><li><b>가지</b>: 예/아니오</li><li><b>잎</b>: 마지막 답</li></ul>' + NOTE('👍 규칙이 눈에 보여 <b>설명하기 쉬워요</b>.', 'ok') + NOTE('👎 자료가 조금만 바뀌어도 나무 모양이 크게 달라질 수 있어요.', 'warn'),
       widget: { type: 'quiz', q: '나무가 좋은 질문을 고르는 기준은?', options: ['질문이 짧은 것', '나눈 뒤 각 묶음에 같은 종류가 많이 모이는 것', '나눈 두 묶음의 개수가 똑같은 것'], answer: 1, explain: '섞인 정도를 <b>불순도</b>라고 해요. 나눈 뒤 불순도가 가장 많이 줄어드는 질문을 골라요.', hint: '깔끔하게 나뉜다는 것이 무슨 뜻일까요?' } },
     { kicker: 'GINI', title: '가장 좋은 기준 찾기', min: 22,
-      html: LEAD('<b>지니 불순도</b>는 두 종류일 때 2p(1 − p)예요. 한 종류만 있으면 0, 반반이면 0.5예요.') + '<p>막대를 움직여 불순도가 가장 낮은 기온 기준을 찾은 다음, 자동으로 찾은 값과 비교해 보세요.</p>',
+      html: LEAD('<b>지니 불순도</b>는 두 종류일 때 2p(1 − p)예요. 한 종류만 있으면 0, 반반이면 0.5예요.') + '<p>막대를 움직여 불순도가 가장 낮은 기온 기준을 찾은 다음, 자동으로 찾은 값과 비교해 보세요.</p><p class="small muted">화면의 값은 나눈 두 묶음의 불순도를 점의 수만큼 반영해 평균한 값이에요.</p>',
       widget: { type: 'split' } },
     { kicker: 'DEMO', title: '붓꽃 분류나무', min: 23, layout: 'stack',
       html: LEAD('<code>rpart(정답 ~ ., 자료)</code> 에서 점(<code>.</code>)은 “나머지 모든 변수”를 뜻해요.'),
@@ -204,7 +204,7 @@ c(베이즈 = acc(predict(nb, te)),
   신경망 = acc(predict(net, te, type = "class")))
 ` },
     { kicker: '실습 2', title: '교차검증으로 다시 비교하기', min: 18, layout: 'stack',
-      html: LEAD('검증 자료가 45송이뿐이면 한두 송이로 순위가 바뀌어요. <b>5겹 교차검증</b>으로 모든 자료를 한 번씩 시험해 봐요.'),
+      html: LEAD('검증 자료가 45송이뿐이면 한두 송이로 순위가 바뀌어요. <b>5겹 교차검증</b>으로 모든 자료를 한 번씩 시험해 봐요.') + '<p>코드를 짧게 하려고 두 방법만 비교해요. 앞 실습의 신경망 1.000도 45송이로 <b>한 번 잰 성적</b>이라, 늘 완벽하다는 뜻은 아니에요.</p>',
       widget: RC({ task: '다섯 조각 가운데 i번째를 검증용으로 쓰도록 빈칸을 채우세요.', title: 'R · 5겹 교차검증', sol: RS`
 library(e1071)
 set.seed(1234)
@@ -424,7 +424,7 @@ head(df[, c("rules", "support", "confidence", "lift")], 6)
         { icon: '🚫', title: '불용어 제거', body: '“그리고, 정말, 있다”처럼 뜻이 적은 단어를 빼요.' },
         { icon: '🔢', title: '세기', body: '빈도표나 문서-단어 행렬(DTM)을 만들어요.' }] } },
     { kicker: 'DEMO', title: '단어 빈도표와 워드클라우드', min: 27, layout: 'stack',
-      html: LEAD('아래 의견은 수업용으로 지어낸 문장이에요. 워드클라우드는 눈에 잘 띄지만 <b>정확한 비교는 막대그래프</b>가 좋아요.'),
+      html: LEAD('아래 의견은 수업용으로 지어낸 문장이에요. 워드클라우드는 눈에 잘 띄지만 <b>정확한 비교는 막대그래프</b>가 좋아요.') + '<p><code>gsub()</code>로 문장부호를 지우고, <code>strsplit()</code>으로 띄어쓰기마다 쪼갠 다음, <code>unlist()</code>로 벡터 하나로 이어 붙여요.</p>',
       widget: RC`
 library(wordcloud)
 txt <- c("가뭄이 길어 물이 부족해서 걱정이다",
@@ -446,7 +446,7 @@ wordcloud(names(freq), as.vector(freq), min.freq = 1,
           colors = c("gray50", "steelblue", "tomato"))
 ` },
     { kicker: 'TF-IDF', title: '흔한 단어와 중요한 단어', min: 20,
-      html: '<ul><li><b>문서-단어 행렬(DTM)</b>: 행은 문서, 열은 단어, 칸은 나온 횟수</li><li><b>TF-IDF</b>: 이 문서에는 많이 나오지만 <b>다른 문서에는 드문</b> 단어에 높은 점수</li></ul>' + '<div class="formula">TF-IDF = 문서 안 빈도 × log(전체 문서 수 ÷ 그 단어가 나온 문서 수)</div>' + NOTE('더 나아가면 <b>동시출현 분석</b>(함께 나오는 단어의 연결망)과 <b>토픽 모델링</b>(문서들의 숨은 주제 찾기)도 할 수 있어요.'),
+      html: '<ul><li><b>문서-단어 행렬(DTM)</b>: 행은 문서, 열은 단어, 칸은 나온 횟수</li><li><b>TF-IDF</b>: 이 문서에는 많이 나오지만 <b>다른 문서에는 드문</b> 단어에 높은 점수</li></ul>' + '<div class="formula">TF-IDF = 문서 안 빈도 × log(전체 문서 수 ÷ 그 단어가 나온 문서 수)</div><p class="small"><code>sweep(dtm, 2, idf, "*")</code>는 열(단어)마다 IDF를 곱해요.</p>' + NOTE('더 나아가면 <b>동시출현 분석</b>(함께 나오는 단어의 연결망)과 <b>토픽 모델링</b>(문서들의 숨은 주제 찾기)도 할 수 있어요.'),
       widget: RC({ wide: false })`
 docs <- list(c("가뭄", "물", "가뭄"),
              c("관수", "물", "만족"),

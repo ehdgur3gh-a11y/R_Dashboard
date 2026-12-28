@@ -372,7 +372,7 @@ gdd(c(14, 8, 20))             # 14가 나와야 해요
 gdd(c(14, 8, 20), base = 5)
 ` },
     { kicker: '실습 2', title: '1년 기상 자료에 적용하기', min: 28, layout: 'stack',
-      html: LEAD('<b>weather.csv</b>는 가상 관측소의 2025년 일별 자료예요. <code>sapply()</code> 는 여러 조각에 같은 함수를 적용해요. 평균기온이 빈 날은 합계에서 빠져서 GDD가 실제보다 조금 작게 나와요.'),
+      html: LEAD('<b>weather.csv</b>는 가상 관측소의 2025년 일별 자료예요. <code>sapply()</code> 는 여러 조각에 같은 함수를 적용해요. <code>substr(날짜, 6, 7)</code>은 6~7번째 글자(월)를 꺼내고, <code>split()</code>은 자료를 달별로 나눠요. 평균기온이 빈 날은 합계에서 빠져서 GDD가 실제보다 조금 작게 나와요.'),
       widget: RC`
 wx <- read.csv("weather.csv")
 head(wx, 3)

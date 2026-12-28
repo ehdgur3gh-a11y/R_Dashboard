@@ -94,7 +94,8 @@
     [/unused argument/, '이 함수에 없는 재료를 넣었어요. 재료 이름의 철자와 쉼표를 확인하세요.'],
     [/exactly 2 levels/, 't-검정은 두 집단만 비교해요. 집단이 셋 이상이면 분산분석 <code>aov()</code> 를 쓰세요.'],
     [/'closure' is not subsettable/, '함수 이름을 자료처럼 썼어요. 자료 이름이 맞는지, 자료를 먼저 만들었는지 보세요.'],
-    [/\$ operator is invalid/, '<code>$</code> 는 데이터프레임이나 리스트에만 써요. 벡터는 <code>[ ]</code> 로 골라요.']
+    [/\$ operator is invalid/, '<code>$</code> 는 데이터프레임이나 리스트에만 써요. 벡터는 <code>[ ]</code> 로 골라요.'],
+    [/argument is not numeric or logical: returning NA/, '숫자가 아닌 자료의 평균을 구해 <code>NA</code>가 나왔어요. <code>$</code> 뒤의 열 이름이 맞는지 <code>names(자료)</code> 로 확인하세요.']   // 오류가 아니라 경고
   ];
   function tip(msg) {
     for (var i = 0; i < TIPS.length; i++) {
@@ -150,7 +151,7 @@
       try {
         var r = await Promise.race([runR(ta.value, function (s) { place(false); out.innerHTML = '<div class="rc-lab">⏳ ' + s + '</div>'; }), stopped]);
         out.innerHTML = r.err ? '<div class="rc-lab err">⚠ 오류가 났어요. 메시지를 읽고 고쳐 보세요.</div>' : '<div class="rc-lab live">✔ 방금 실행한 결과</div>';
-        var h = r.err && tip(r.err); if (h) out.appendChild(h);
+        var h = tip(r.err || (r.text.match(/^.*returning NA$/m) || [''])[0]); if (h) out.appendChild(h);
         if (r.text) { var p = el('pre'); p.textContent = r.text; out.appendChild(p); }
         var at = place(r.images.length && r.text);
         r.images.forEach(function (im) { var c = el('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); at.appendChild(c); });

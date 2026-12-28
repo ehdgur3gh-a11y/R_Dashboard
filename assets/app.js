@@ -341,7 +341,10 @@
       while (step > min && body.scrollHeight > body.clientHeight + 1) { step--; sec.style.setProperty('--fit', (step / 50).toFixed(2)); }
       if (body.scrollHeight - body.clientHeight > 2) body.style.overflowY = '';   // 그래도 넘칠 때만 스크롤
     }
-    function fitAll() { qsa('.slide', deck).forEach(function (s) { fitSlide(s, 0.78); }); }
+    function fitAll() {
+      if (top.offsetHeight) document.body.style.setProperty('--bar', top.offsetHeight + 'px');   // 위쪽 막대가 두 줄이 되어도 제목이 가려지지 않게
+      qsa('.slide', deck).forEach(function (s) { fitSlide(s, 0.78); });
+    }
     fitAll();
     var fitT;
     function refit() { qsa('.slide', deck).forEach(function (s) { delete s.dataset.grow; }); fitAll(); }
@@ -377,7 +380,17 @@
       if (document.body.classList.contains('present')) window.scrollTo(0, 0);
       try { history.replaceState(null, '', location.pathname + location.search + '#s' + (cur + 1)); } catch (e) { }
     }
-    function setPresent(on) {
+    // 읽기 모드에서 화면에 가장 크게 보이는 슬라이드 (휴대폰에서는 슬라이드가 화면보다 길 수 있어 높이로 비교)
+    function inView() {
+      var best = cur, max = 0, vh = window.innerHeight, t0 = top.offsetHeight;
+      wraps.forEach(function (w, j) {
+        var r = w.getBoundingClientRect(), v = Math.min(r.bottom, vh) - Math.max(r.top, t0);
+        if (v > max + 1) { max = v; best = j; }
+      });
+      return best;
+    }
+    function setPresent(on, keep) {
+      if (on && !keep) cur = inView();
       document.body.classList.toggle('present', on);
       if (on) go(cur);
       else { fitAll(); wraps[cur].scrollIntoView({ block: 'start' }); if (document.fullscreenElement) document.exitFullscreen().catch(function () { }); }
@@ -443,14 +456,6 @@
     }
     document.addEventListener('mousemove', wake);
     wake();
-    // 읽기 모드에서 현재 보이는 슬라이드 추적
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (ents) {
-        if (document.body.classList.contains('present')) return;
-        ents.forEach(function (en) { if (en.isIntersecting) cur = wraps.indexOf(en.target); });
-      }, { threshold: 0.55 });
-      wraps.forEach(function (w) { io.observe(w); });
-    }
     // 주소의 #s번호를 바꾸거나 링크로 들어와도 그 슬라이드로 이동
     window.addEventListener('hashchange', function () {
       var m = location.hash.match(/^#s(\d+)$/); if (!m) return;
@@ -459,7 +464,7 @@
     // 시작 위치
     var h = location.hash.match(/^#s(\d+)/);
     if (h) cur = Math.min(total, +h[1]) - 1;
-    if (params.get('mode') === 'present') setPresent(true);
+    if (params.get('mode') === 'present') setPresent(true, true);
     else if (h) setTimeout(function () { wraps[cur].scrollIntoView({ block: 'start' }); }, 50);
   }
 
@@ -587,7 +592,23 @@
     root.appendChild(el('footer', 'footer', COURSE.footer || ''));
   }
 
+  /* 맨 위로 버튼: 휴대폰·태블릿에서 한 화면쯤 내려가면 나타남 (보이는 조건은 style.css의 .to-top) */
+  function topButton() {
+    var b = el('button', 'to-top', '<span aria-hidden="true">↑</span><small>맨 위</small>'), on = false;
+    b.type = 'button'; b.setAttribute('aria-label', '맨 위로 가기'); b.title = '맨 위로 가기';
+    b.addEventListener('click', function () {
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
+      b.blur();
+    });
+    function upd() { var s = window.pageYOffset > window.innerHeight * 0.8; if (s !== on) { on = s; b.classList.toggle('show', s); } }
+    window.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    document.body.appendChild(b); upd();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (document.body.dataset.page === 'index') renderIndex(); else renderLesson();
+    topButton();
   });
 })();

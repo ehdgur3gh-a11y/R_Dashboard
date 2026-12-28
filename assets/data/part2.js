@@ -146,7 +146,7 @@ ggplot(farm, aes(x = ___, y = ___, color = ___)) +
         { icon: '🔢', front: '숫자 열이 문자로 읽힘', back: '쉼표(1,200)나 빈 값 표시 “-”가 섞였어요. 쉼표는 <code>gsub()</code> 로 지우고, “-”만 적힌 칸은 NA로 바꾼 뒤 as.numeric()을 쓰세요. “-”를 모두 지우면 영하 기온이 영상이 돼요.' },
         { icon: '🏷️', front: '열 이름이 V1, V2로 나옴', back: '첫 줄이 이름이 아니라고 읽었어요. <code>header = TRUE</code> 를 확인하세요.' }] } },
     { kicker: '실습 1', title: 'CSV 읽고 확인하기', min: 14, layout: 'stack',
-      html: LEAD('읽은 다음에는 꼭 <b>행 수, 열 이름, 자료형, 결측치</b>를 확인하세요.'),
+      html: LEAD('읽은 다음에는 꼭 <b>행 수, 열 이름, 자료형, 결측치</b>를 확인하세요.') + '<p>region, method는 <code>chr</code>(문자형)로 읽혀요. 이 수업의 그래프와 검정에서는 그대로 써도 <b>집단</b>으로 다뤄져요. 요인형으로 바꾸려면 <code>factor()</code>를 써요.</p>',
       widget: RC`
 farm <- read.csv("farm.csv")
 dim(farm)
