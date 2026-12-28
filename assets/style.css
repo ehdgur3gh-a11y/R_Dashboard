@@ -660,4 +660,11 @@ a.btn { text-decoration: none; }
 .lab-3d { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .lab-3d:active { cursor: grabbing; }
 .plane-steps { margin: 0; }
-@media (min-width: 860px) { .slide-body .lab-3d { max-width: 30em; justify-self: center; } }
+@media (min-width: 860px) { .slide-body .lab-3d { max-width: 30em; justify-self: center; } .slide-body .lab-3d.low { max-width: 26.5em; } }
+/* ggplot2 층: 판과 색이 같은 코드 줄 */
+.layer-code { margin: 0; background: #1b2747; color: #e8edfb; border-radius: .6em; padding: .4em .6em; font: 500 .8em/1.42 "D2Coding", "JetBrains Mono", Consolas, "Malgun Gothic", monospace; min-height: 6.9em; overflow-x: auto; white-space: pre; }
+.layer-code .ly { display: block; }
+.layer-code i { display: inline-block; width: 1.5em; margin-right: .6em; border-radius: .3em; text-align: center; font-style: normal; font-weight: 700; color: #fff; }
+.layer-code b { color: #ffd38a; }
+.layer-code ~ .lab-read:empty { display: none; }
+@media (max-width: 600px) { .layer-code { white-space: pre-wrap; } .layer-code .ly { padding-left: 2.2em; text-indent: -2.2em; } .layer-code i { text-indent: 0; } }

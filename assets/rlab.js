@@ -290,8 +290,8 @@
     L.svg.addEventListener('pointerdown', function (e) { stop(); drag = [e.clientX, e.clientY, v.yaw, v.tilt]; try { L.svg.setPointerCapture(e.pointerId); } catch (err) { } });
     L.svg.addEventListener('pointermove', function (e) {
       if (!drag) return;
-      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(40, drag[3]);
-      L.set('yaw', Math.round(((y + 180) % 360 + 360) % 360 - 180));
+      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(L.tiltMax || 40, drag[3]);
+      L.set('yaw', Math.round(L.yawMax ? Math.max(-L.yawMax, Math.min(L.yawMax, y)) : ((y + 180) % 360 + 360) % 360 - 180));
       if (e.pointerType === 'mouse') v.tilt = Math.max(0, Math.min(top, drag[3] + (e.clientY - drag[1]) * .3));
       else if (drag[3] < 12) v.tilt = Math.min(12, drag[3] + Math.abs(e.clientX - drag[0]) * .2);
       L.draw();
@@ -300,14 +300,14 @@
     qsa('input[type=range]', L.box).forEach(function (i) { i.addEventListener('pointerdown', function () { stop(); }); });
   }
 
-  /* 3D 그림 공통: 단계 버튼, 부드러운 시점 이동, 끌어서 돌리기 (stepKey 막대는 only번째 단계에서만 보임) */
+  /* 3D 그림 공통: 단계 버튼, 부드러운 시점 이동, 끌어서 돌리기 (stepKey 막대는 only번째 단계에서만 보임, -1이면 늘 보임) */
   function turn3d(L, STEP, stepKey, only, tap) {
     var timer = 0, v = L.v;
     function put(k, x, end) { if (L.box.querySelector('[data-k=' + k + ']')) L.set(k, end && k === 'yaw' ? x : +x.toFixed(k === 'yaw' ? 0 : 2)); v[k] = x; }
     function go(i, now) {
       clearTimeout(timer); L.step = i;
       qsa('button', L.btns).forEach(function (b, j) { b.classList.toggle('ghost', j !== i); b.setAttribute('aria-pressed', j === i); });
-      L.box.querySelector('[data-k=' + stepKey + ']').parentNode.style.visibility = i === only ? '' : 'hidden';
+      L.box.querySelector('[data-k=' + stepKey + ']').parentNode.style.visibility = only < 0 || i === only ? '' : 'hidden';
       if (STEP[i].say) L.say(STEP[i].say);
       var from = {}, n = 0, N = now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 45;
       Object.keys(STEP[i].v).forEach(function (k) { from[k] = v[k] == null ? STEP[i].v[k] : v[k]; });
@@ -602,6 +602,66 @@
     var rk = L.box.querySelector('[data-k=k]'); rk.addEventListener('input', init);
     L.info = function () { return { pts: P, start: L.start, g: g, w: g ? wss(C, g) : null, best: best, count: count, done: done, std: std }; }; L.box.info = L.info;
     init(); return L.box;
+  };
+
+  /* ggplot2의 층: 떠 있던 판이 겹쳐 그래프 하나가 됨 (원근이 없어 판마다 행렬 하나로 기울임) */
+  W.layers = function () {
+    var T = window.R_FILES['farm.csv'].trim().split(/\r?\n/).map(function (r) { return r.replace(/"/g, '').split(','); }), H = T.shift();
+    var P = T.map(function (r) { return [+r[H.indexOf('temp')], +r[H.indexOf('yield')], r[H.indexOf('region')]]; }), REG = ['산간', '평야', '해안'], HUE = ['#F8766D', '#00BA38', '#619CFF'], EDGE = ['#6b778f', '#2b59e8', '#c4500e', '#087f7c'];
+    function rg(d) { var a = P.map(function (p) { return p[d]; }), lo = Math.min.apply(0, a), hi = Math.max.apply(0, a), g = (hi - lo) * .05; return [lo - g, hi + g]; }
+    var rx = rg(0), ry = rg(1), X = scale(rx[0], rx[1], -112, 94), Y = scale(ry[0], ry[1], 70, -76);
+    // 각 집단의 lm 직선(자료가 있는 구간만), geom_smooth(method = "lm", se = FALSE)와 같음
+    function fit(a) { var mx = mean(a.map(function (p) { return p[0]; })), my = mean(a.map(function (p) { return p[1]; })), b = a.reduce(function (s, p) { return s + (p[0] - mx) * (p[1] - my); }, 0) / a.reduce(function (s, p) { return s + (p[0] - mx) * (p[0] - mx); }, 0), x = a.map(function (p) { return p[0]; }), lo = Math.min.apply(0, x), hi = Math.max.apply(0, x); return [lo, my + b * (lo - mx), hi, my + b * (hi - mx)]; }
+    var FITS = REG.map(function (r) { return fit(P.filter(function (p) { return p[2] === r; })); });
+
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['gap', '층 사이', 0, 1, .05, 1], ['yaw', '돌리기 (°)', -60, 60, 5, 38]], '층 사이를 벌리고 돌리기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 300');
+    L.svg.setAttribute('aria-label', 'ggplot2 그래프의 층이 겹쳐지는 3D 그림');
+    L.yawMax = 60; L.tiltMax = 10;
+    var code = el('pre', 'layer-code'); L.box.insertBefore(code, L.box.querySelector('.lab-read'));
+    function open(mid) { return { yaw: 38, tilt: 9, gap: 1, zoom: 1.08, mid: mid }; }   // mid: 보이는 층들의 가운데
+    L.svg.classList.add('low');
+    var STEP = [
+      { t: '① 연결', v: open(0), say: '<b>temp</b>를 가로축, <b>yield</b>를 세로축에 연결했어요. 아직 빈 도화지예요.' },
+      { t: '② 점', v: open(0.5), say: '<b>+</b> 로 점 층을 올렸어요. 점 하나가 농가 한 곳이에요.' },
+      { t: '③ 색', v: open(0.5), say: '층은 그대로이고 <b>연결만 하나</b> 늘었어요. 범례는 저절로 생겨요.' },
+      { t: '④ 추세선', v: open(1), say: '모양은 여러 층을 겹칠 수 있어요. 색을 연결해서 <b>지역마다</b> 선이 하나씩 생겨요.' },
+      { t: '⑤ 이름', v: open(1.5), say: '열 이름이던 축 제목이 <b>단위가 있는 이름</b>으로 바뀌었어요.' },
+      { t: '⑥ 겹치기', v: { yaw: 0, tilt: 0, gap: 0, zoom: 1.4, mid: 1.5 }, say: '층을 모두 겹치면 <b>그래프 하나</b>가 완성돼요!' }];
+
+    L.draw = function () {
+      var v = L.v, st = L.step, a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), z = v.zoom, col = st >= 2, named = st >= 4, on = [true, st >= 1, st >= 3, named], n = on.filter(Boolean).length, s = '', i;
+      function t(x, y, w, c) { return '<text x="' + x + '" y="' + y + '" style="' + (c || 'font-size:9.5px') + '" text-anchor="middle">' + w + '</text>'; }
+      function axis(x, y, w) { return t(x, y, w[0], 'font-size:10.5px') + '<g transform="translate(-141 -3) rotate(-90)">' + t(0, 0, w[1], 'font-size:10.5px') + '</g>'; }
+      var body = [
+        function () {
+          var o = '<rect x="-112" y="-76" width="206" height="146" fill="#fff"/>';
+          [22, 23, 24, 25, 26].forEach(function (g) { o += '<line x1="' + X(g) + '" x2="' + X(g) + '" y1="-76" y2="70" stroke="#e3e7ef"/>' + t(X(g), 82, g); });
+          [450, 500, 550, 600].forEach(function (g) { o += '<line x1="-112" x2="94" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="#e3e7ef"/>' + '<text x="-116" y="' + (Y(g) + 3) + '" text-anchor="end" style="font-size:9.5px">' + g + '</text>'; });
+          return o + (named ? '' : axis(-9, 95, ['temp', 'yield']));
+        },
+        function () {
+          var o = P.map(function (p) { return '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="2.3" fill="' + (col ? HUE[REG.indexOf(p[2])] : '#172033') + '"/>'; }).join('');
+          if (col) { REG.forEach(function (r, k) { o += '<circle cx="106" cy="' + (-14 + k * 15) + '" r="3.2" fill="' + HUE[k] + '"/><text x="113" y="' + (-10.5 + k * 15) + '" style="font-size:10px">' + r + '</text>'; }); if (!named) o += '<text x="101" y="-27" style="font-size:10px">region</text>'; }
+          return o;
+        },
+        function () { return FITS.map(function (q, k) { return '<line x1="' + X(q[0]) + '" y1="' + Y(q[1]) + '" x2="' + X(q[2]) + '" y2="' + Y(q[3]) + '" stroke="' + HUE[k] + '" stroke-width="2.6"/>'; }).join(''); },
+        function () { return '<text x="-112" y="-85" style="font-size:12px;font-weight:700">생육기 평균기온과 벼 수량</text>' + axis(-9, 95, ['평균기온 (℃)', '수량 (kg/10a)']) + '<text x="101" y="-27" style="font-size:10px">지역</text>'; }];
+      for (i = 0; i < 4; i++) {
+        if (!on[i]) continue;
+        var d = (v.mid - i) * 84 * v.gap * z, e = Math.min(1, v.gap * 3);   // 뒤(도화지)에서 앞(이름) 순서
+        s += '<g transform="matrix(' + [ca * z, sa * sb * z, 0, cb * z, VW / 2 + d * sa, 150 - d * ca * sb].map(function (x) { return x.toFixed(4); }).join(' ') + ')">' +
+          '<rect x="-152" y="-100" width="304" height="200" rx="4" fill="' + (i ? '#fff' : '#fbfcfe') + '" fill-opacity="' + (i ? .2 * e : 1) + '" stroke="' + EDGE[i] + '" stroke-width="1.6" stroke-opacity="' + e + '"/>' +
+          body[i]() + '<g opacity="' + e + '"><circle cx="-140" cy="88" r="8" fill="' + EDGE[i] + '"/><text x="-140" y="91.8" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">' + (i + 1) + '</text></g></g>';
+      }
+      L.svg.innerHTML = s;
+      function line(k, h, last) { return '<span class="ly" style="border-color:' + EDGE[k] + '"><i style="background:' + EDGE[k] + '">' + (k + 1) + '</i>' + h + (last ? '' : ' +') + '</span>'; }
+      function hot(k, h) { return st === k ? '<b>' + h + '</b>' : h; }
+      code.innerHTML = line(0, 'ggplot(farm, ' + hot(0, 'aes(x = temp, y = yield') + (col ? hot(2, ', color = region') : '') + hot(0, ')') + ')', n === 1) + (on[1] ? line(1, '  ' + hot(1, 'geom_point()'), !on[2]) : '') + (on[2] ? line(2, '  ' + hot(3, 'geom_smooth(method = "lm", se = FALSE)'), !on[3]) : '') + (on[3] ? line(3, '  ' + hot(4, 'labs(title = "…", x = "평균기온 (℃)", …)'), true) : '');
+    };
+    L.box.info = function () { return { fits: FITS, rx: rx, ry: ry }; };
+    turn3d(L, STEP, 'gap', -1, '①~⑥ 차례로 누르기');
+    return L.box;
   };
 
   /* 연관규칙 계산기 */

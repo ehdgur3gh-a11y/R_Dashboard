@@ -62,14 +62,9 @@ hist(airquality$Temp, breaks = 10,
       widget: { type: 'reveal', cols: 2, items: [
         { icon: '⚠️', front: 'could not find function "ggplot"', back: '<code>library(ggplot2)</code> 를 실행하지 않았어요.' },
         { icon: '📦', front: 'there is no package called ‘ggplot2’', back: '아직 <b>설치</b>하지 않았어요. install.packages()부터 하세요.' }] } },
-    { kicker: 'GRAMMAR', title: 'ggplot2는 층을 쌓는다', min: 20,
-      html: '<div class="formula">ggplot(자료, aes(x = , y = )) +<br>&nbsp;&nbsp;geom_모양() +<br>&nbsp;&nbsp;labs(제목과 축 이름)</div>' + '<ul><li><b>aes()</b>: 어떤 열을 x, y, 색에 <b>연결</b>할지</li><li><b>geom_</b>: 점·선·막대 같은 <b>모양</b></li><li><b>+</b> 는 줄 <b>끝</b>에 써요</li></ul>',
-      widget: { type: 'steps', steps: [
-        { icon: '📋', title: '자료', body: '<code>ggplot(farm, …)</code> 데이터프레임을 넣어요. 아직 빈 도화지예요.' },
-        { icon: '🔗', title: '연결', body: '<code>aes(x = temp, y = yield)</code> 열을 축에 연결해요.' },
-        { icon: '⚫', title: '모양', body: '<code>+ geom_point()</code> 점으로 그려요.' },
-        { icon: '🎨', title: '색', body: '<code>aes(color = region)</code> 지역마다 색이 달라지고 범례가 저절로 생겨요.' },
-        { icon: '🏷️', title: '이름', body: '<code>+ labs(x = "기온 (℃)")</code> 제목과 단위를 붙여요.' }] } },
+    { kicker: 'GRAMMAR · 3D', title: 'ggplot2는 층을 쌓는다', min: 20, layout: 'split-r',
+      html: '<div class="formula">ggplot(자료, aes(x = , y = )) +<br>&nbsp;&nbsp;geom_모양() +<br>&nbsp;&nbsp;labs(제목과 축 이름)</div>' + '<ul><li><b>자료</b>: 데이터프레임을 넣어요</li><li><b>aes()</b>: 어떤 열을 x, y, 색에 <b>연결</b>할지</li><li><b>geom_</b>: 점·선·막대 같은 <b>모양</b></li><li><b>+</b> 는 줄 <b>끝</b>에 써요</li></ul>' + NOTE('코드 한 줄이 투명한 판 한 장이에요. <b>같은 색</b>끼리 짝을 찾아보세요.') + '<p class="small muted">쉽게 보려고 제목과 축 이름(labs)도 한 층으로 그렸어요.</p>',
+      widget: { type: 'layers' } },
     { kicker: 'DEMO', title: '첫 ggplot: 산점도', min: 25, layout: 'stack',
       html: LEAD('<b>farm.csv</b>: 벼 재배 농가 150곳의 가상 자료예요. 기온(temp, ℃), 강수(rain, mm), 수량(yield, kg/10a) 등이 들어 있어요.'),
       widget: RC`
