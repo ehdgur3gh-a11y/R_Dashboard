@@ -282,6 +282,100 @@
     L.btn('최소제곱 직선 보기', function () { L.set('a', +A.toFixed(2)); L.set('b', +B.toFixed(3)); L.v.a = A; L.v.b = B; L.draw(); }, false, '정답과 비교'); L.draw(); return L.box;
   };
 
+  /* 다중회귀: 돌려 보는 회귀평면 (라이브러리 없이 SVG로 그린 3D) */
+  W.plane = function () {
+    // farm.csv에서 기온·일사량·수량을 읽어 R의 lm()과 같은 최소제곱해를 구함
+    var T = window.R_FILES['farm.csv'].trim().split(/\r?\n/).map(function (r) { return r.replace(/"/g, '').split(','); }), H = T.shift();
+    var P = T.map(function (r) { return [+r[H.indexOf('temp')], +r[H.indexOf('solar')], +r[H.indexOf('yield')]]; });
+    var m = [0, 1, 2].map(function (k) { return mean(P.map(function (p) { return p[k]; })); });
+    function S(i, j) { return P.reduce(function (s, p) { return s + (p[i] - m[i]) * (p[j] - m[j]); }, 0); }
+    var D = S(0, 0) * S(1, 1) - S(0, 1) * S(0, 1), B1 = (S(0, 2) * S(1, 1) - S(1, 2) * S(0, 1)) / D, B2 = (S(1, 2) * S(0, 0) - S(0, 2) * S(0, 1)) / D, B0 = m[2] - B1 * m[0] - B2 * m[1], B = S(0, 2) / S(0, 0);
+    function hat(t, s) { return B0 + B1 * t + B2 * s; }
+    function sg(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); }
+
+    var L = lab('🧊 그림을 끌어서 돌려 보세요', [['sol', '일사량 (MJ/㎡)', 13, 17, .5, 15], ['yaw', '돌리기 (°)', -180, 180, 5, 0]], '막대로 자르고 돌리기');
+    var CX = VW / 2, CY = 130, K = 94, RX = [21, 27], RZ = [11, 20], RY = [430, 620], tilt = 0, step = 0, timer = 0;
+    var nx = scale(RX[0], RX[1], -1, 1), nz = scale(RZ[0], RZ[1], -1, 1), ny = scale(RY[0], RY[1], -.88, .88);
+    var STEP = [
+      { t: '① 앞에서 보기', yaw: 0, tilt: 0, say: '기온만 보면 <b>오른쪽이 조금 높아요</b>. 그런데 오른쪽에는 일사량이 많은 <b>진한 점</b>이 더 많아요.' },
+      { t: '② 돌려서 평면 보기', yaw: 35, tilt: 20, say: '<b>평면</b>은 일사량이 많은 쪽으로 높아져요. 분홍 선은 점과 평면의 차이(잔차)예요.' },
+      { t: '③ 일사량이 같은 곳만', yaw: 15, tilt: 14, say: '일사량이 같으면 기온이 높을수록 <b>낮아져요</b>. 빨간 선의 기울기가 기온 계수예요.' }];
+
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 300');
+    L.draw = function () {
+      var a = L.v.yaw * Math.PI / 180, b = tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), pk = .16 * Math.min(1, tilt / 12);
+      function pr(x, y, z) { var d = z * ca - x * sa, e = d * cb - y * sb, k = 1 / (1 + pk * e); return [CX + (x * ca + z * sa) * K * 1.5 * k, CY - (y * cb + d * sb) * K * k, k]; }
+      function at(t, s, y) { return pr(nx(t), ny(y), nz(s)); }
+      function pts(q) { return q.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+      function poly(q, c) { return '<polygon points="' + pts(q) + '" ' + c + '/>'; }
+      function ln(p, q, c) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" ' + c + '/>'; }
+      function tx(p, t, c) { return '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" ' + (c || 'style="font-size:11px"') + '>' + t + '</text>'; }
+      var fz = ca >= 0 ? 1 : -1, fx = sa >= 0 ? -1 : 1, s = '', i, v, G = 'stroke="#d5dbe8"', wall = 'fill="#f6f8fc" stroke="#d5dbe8"';
+      // 바닥과 뒤쪽 두 벽
+      s += poly([pr(-1, -1, -1), pr(1, -1, -1), pr(1, -1, 1), pr(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"') + poly([pr(-1, -1, fz), pr(1, -1, fz), pr(1, 1, fz), pr(-1, 1, fz)], wall) + poly([pr(fx, -1, -1), pr(fx, -1, 1), pr(fx, 1, 1), pr(fx, 1, -1)], wall);
+      // 눈금: 납작하게 접혀 보이는 축의 글자는 숨김
+      var showX = Math.abs(ca) > .3, showZ = Math.abs(sa) > .3, c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) { return [pr(c[0], 0, c[1])[0], c]; }).sort(function (p, q) { return p[0] - q[0]; })[0][1];
+      for (i = 0; i < 4; i++) { v = 450 + i * 50; s += ln(pr(-1, ny(v), fz), pr(1, ny(v), fz), G) + ln(pr(fx, ny(v), -1), pr(fx, ny(v), 1), G); var q = pr(c4[0], ny(v), c4[1]); s += '<text x="' + (q[0] - 6).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="end" style="font-size:11px">' + v + '</text>'; }
+      // 축 글자는 모서리에서 바깥쪽으로 밀어 눈금과 이름이 겹치지 않게
+      function out(e0, e1) { var c = pr(0, -1, 0), ux = e0[1] - e1[1], uy = e1[0] - e0[0], n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n; var o = ux * (e0[0] - c[0]) + uy * (e0[1] - c[1]); if (o < 0 || (Math.abs(o) < 1 && uy < 0)) { ux = -ux; uy = -uy; } return function (p, d, w) { d += (w || 0) * Math.abs(ux); return [p[0] + ux * d, p[1] + uy * d + 4]; }; }
+      var ox = out(pr(-1, -1, -fz), pr(1, -1, -fz)), oz = out(pr(-fx, -1, -1), pr(-fx, -1, 1));
+      if (showX) { [22, 24, 26].forEach(function (t) { s += ln(pr(nx(t), -1, -1), pr(nx(t), -1, 1), G) + tx(ox(pr(nx(t), -1, -fz), 11, 3), t); }); s += tx(ox(pr(0, -1, -fz), 26, 24), '기온 (℃)', 'style="font-weight:700"'); }
+      if (showZ) { [12, 14, 16, 18].forEach(function (t) { s += ln(pr(-1, -1, nz(t)), pr(1, -1, nz(t)), G) + (showX && t === 12 ? '' : tx(oz(pr(-fx, -1, nz(t)), 11, 3), t)); }); s += tx(oz(pr(-fx, -1, 0), 26, 18), '일사량', 'style="font-weight:700"'); }
+      s += '<text x="8" y="16" style="font-weight:700">수량 (kg/10a)</text>';
+
+      // 평면: 보는 쪽에서 평면 뒤에 있는 점 → 평면 → 앞에 있는 점 순서로 그림
+      var plane = '', gy1 = ny(hat(1, 0)) - ny(hat(0, 0)), gy2 = ny(hat(0, 1)) - ny(hat(0, 0)), dx = nx(1) - nx(0), dz = nz(1) - nz(0);
+      var above = sb - gy1 / dx * sa * cb + gy2 / dz * ca * cb > 0;   // 눈이 평면 위쪽에 있는가
+      if (step > 0) {
+        var t0 = 21.2, t1 = 26.6, s0 = 11.4, s1 = 19.4;
+        plane = poly([at(t0, s0, hat(t0, s0)), at(t1, s0, hat(t1, s0)), at(t1, s1, hat(t1, s1)), at(t0, s1, hat(t0, s1))], 'fill="#2b59e8" fill-opacity=".2" stroke="#2b59e8" stroke-width="1.5"');
+        for (i = 1; i < 6; i++) { v = t0 + (t1 - t0) * i / 6; plane += ln(at(v, s0, hat(v, s0)), at(v, s1, hat(v, s1)), 'stroke="#2b59e8" stroke-opacity=".28"'); v = s0 + (s1 - s0) * i / 6; plane += ln(at(t0, v, hat(t0, v)), at(t1, v, hat(t1, v)), 'stroke="#2b59e8" stroke-opacity=".28"'); }
+      }
+      var back = '', front = '', near = 0;
+      P.map(function (p) { return { p: p, q: at(p[0], p[1], p[2]), r: p[2] - hat(p[0], p[1]) }; }).sort(function (u, w) { return u.q[2] - w.q[2]; }).forEach(function (o) {
+        var on = step < 2 || Math.abs(o.p[1] - L.v.sol) <= .5, k = Math.max(0, Math.min(1, (o.p[1] - 12) / 6.5)), h = '';
+        if (step === 2 && on) near++;
+        if (step === 1 || (step === 2 && on)) h += ln(o.q, at(o.p[0], o.p[1], hat(o.p[0], o.p[1])), 'stroke="#e0265e" stroke-opacity=".4"');
+        h += '<circle cx="' + o.q[0].toFixed(1) + '" cy="' + o.q[1].toFixed(1) + '" r="' + ((step === 2 && on ? 5 : 4) * o.q[2]).toFixed(1) + '" fill="hsl(24,' + Math.round(70 + 20 * k) + '%,' + Math.round(76 - 46 * k) + '%)" stroke="' + (step === 2 && on ? '#172033' : '#fff') + '" stroke-width="' + (step === 2 && on ? 1.4 : .7) + '" opacity="' + (on ? 1 : .22) + '"/>';
+        if ((o.r > 0) === above) front += h; else back += h;
+      });
+      s += back + plane + front;
+      if (step === 0) { var l0 = m[2] + B * (21.3 - m[0]), l1 = m[2] + B * (26.5 - m[0]); s += ln(at(21.3, m[1], l0), at(26.5, m[1], l1), 'stroke="#172033" stroke-width="3"'); }
+      if (step === 2) s += ln(at(21.2, L.v.sol, hat(21.2, L.v.sol)), at(26.6, L.v.sol, hat(26.6, L.v.sol)), 'stroke="#e0265e" stroke-width="3.5" stroke-linecap="round"');
+      L.svg.innerHTML = s;
+      L.read(step === 0 ? [['기온만 넣었을 때 기울기', sg(B)], ['점 색', '진할수록 일사량 많음']] : step === 1 ? [['기온 계수', sg(B1)], ['일사량 계수', sg(B2)]] : [['기온만', sg(B)], ['일사량이 같을 때', sg(B1)], ['비슷한 농가', near + '곳']]);
+    };
+
+    function go(i, now) {
+      clearTimeout(timer); step = i;
+      qsa('button', L.btns).forEach(function (b, j) { b.classList.toggle('ghost', j !== i); b.setAttribute('aria-pressed', j === i); });
+      L.box.querySelector('[data-k=sol]').parentNode.style.visibility = i === 2 ? '' : 'hidden';
+      L.say(STEP[i].say);
+      var y0 = L.v.yaw, t0 = tilt, n = 0, N = now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 45;
+      (function tick() {
+        n++; var e = n / N; e = e * e * (3 - 2 * e);
+        L.set('yaw', n === N ? STEP[i].yaw : Math.round(y0 + (STEP[i].yaw - y0) * e)); L.v.yaw = y0 + (STEP[i].yaw - y0) * e; tilt = t0 + (STEP[i].tilt - t0) * e; L.draw();
+        if (n < N) timer = setTimeout(tick, 20);
+      })();
+    }
+    STEP.forEach(function (x, i) { L.btn(x.t, function () { go(i); }, true); });
+    L.btns.setAttribute('data-tap', '①②③ 차례로 누르기');
+    L.box.insertBefore(L.btns, L.svg); L.btns.classList.add('plane-steps');
+
+    // 끌어서 돌리기: 마우스는 위아래로도 기울이고, 손가락은 세로 스크롤을 살리려고 좌우만 돌림
+    var drag = null;
+    L.svg.classList.add('lab-3d');
+    L.svg.addEventListener('pointerdown', function (e) { clearTimeout(timer); drag = [e.clientX, e.clientY, L.v.yaw, tilt]; try { L.svg.setPointerCapture(e.pointerId); } catch (err) { } });
+    L.svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var y = drag[2] - (e.clientX - drag[0]) * .5; y = ((y + 180) % 360 + 360) % 360 - 180;
+      L.set('yaw', Math.round(y)); tilt = Math.max(0, Math.min(40, drag[3] + (e.pointerType === 'mouse' ? (e.clientY - drag[1]) * .3 : 0))); if (e.pointerType !== 'mouse' && tilt < 12) tilt = Math.min(12, drag[3] + Math.abs(e.clientX - drag[0]) * .2); L.draw();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (k) { L.svg.addEventListener(k, function () { drag = null; }); });
+    qsa('input[type=range]', L.box).forEach(function (i) { i.addEventListener('pointerdown', function () { clearTimeout(timer); }); });
+    go(0, true); return L.box;
+  };
+
   var COL = ['#2b59e8', '#c4500e', '#087f7c', '#7a4dff', '#b8860b'];
   function blobs(seed, cs, n, sd) { var R = rng(seed), o = []; cs.forEach(function (c, g) { for (var i = 0; i < n; i++) o.push([c[0] + norm(R) * sd, c[1] + norm(R) * sd, g]); }); return o; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }

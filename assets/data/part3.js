@@ -439,8 +439,11 @@ confint(fit)        # 계수의 95% 신뢰구간
   tags: ['🧩 다중회귀', '🩺 진단'], hook: '기온·일사·토양이 모두 다를 때, 재배방식만의 효과는?',
   goals: ['다중회귀 계수를 “다른 변수가 같을 때”로 해석한다.', '잔차 그림과 VIF로 모형을 점검한다.', '모형을 비교하고 과적합을 경계한다.'],
   slides: [
-    { kicker: 'MODEL', title: '여러 변수를 한꺼번에', min: 13, layout: 'stack',
-      html: LEAD('계수는 “<b>다른 변수가 같을 때</b> 이 변수가 1 늘면 결과가 얼마나 변하는가”예요. 글자로 된 변수는 R이 0/1로 바꿔 넣어요.') + NOTE('지난 과제에서 temp만 넣었을 때는 기울기가 양수였는데 여기서는 음수예요. 더운 곳은 일사량도 많은 편이라, 일사량 등을 맞추고 나면 기온만의 관계가 드러나요.'),
+    { kicker: '3D', title: '직선에서 평면으로', min: 8, layout: 'split-r',
+      html: LEAD('변수가 하나면 <b>직선</b>, 둘이면 <b>평면</b>을 맞춰요. 농가 150곳의 기온·일사량·수량을 돌려 보며 확인하세요.') + '<ul><li>① 기온만 보면 기울기가 <b>양수</b>예요.</li><li>② 돌리면 숨어 있던 <b>일사량</b> 축이 보여요.</li><li>③ 일사량이 같은 곳끼리 보면 기온의 기울기가 <b>음수</b>로 바뀌어요.</li></ul>' + NOTE('더운 곳은 일사량도 많은 편이라, 기온만 넣으면 일사량의 몫까지 기온의 효과처럼 보여요.') + '<p class="small muted">① <code>lm(yield ~ temp)</code> · ②③ <code>lm(yield ~ temp + solar)</code></p>',
+      widget: { type: 'plane' } },
+    { kicker: 'MODEL', title: '여러 변수를 한꺼번에', min: 12, layout: 'stack',
+      html: LEAD('계수는 “<b>다른 변수가 같을 때</b> 이 변수가 1 늘면 결과가 얼마나 변하는가”예요. 글자로 된 변수는 R이 0/1로 바꿔 넣어요.') + NOTE('변수가 셋 이상이면 그림으로 그릴 수 없지만 원리는 같아요. 여기서도 다른 변수를 맞추고 나면 temp의 계수가 <b>음수</b>예요.'),
       widget: RC`
 farm <- read.csv("farm.csv")
 fit <- lm(yield ~ temp + rain + solar + soc + method,

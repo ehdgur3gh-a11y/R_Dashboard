@@ -656,3 +656,8 @@ mark.pos { background: #c9f0d8; } mark.neg { background: #fbd0d3; }
   .slide-body.split .lab-svg { max-width: 33em; justify-self: center; }
 }
 a.btn { text-decoration: none; }
+/* 돌려 보는 3D 그림 */
+.lab-3d { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.lab-3d:active { cursor: grabbing; }
+.plane-steps { margin: 0; }
+@media (min-width: 860px) { .slide-body .lab-3d { max-width: 30em; justify-self: center; } }
