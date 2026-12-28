@@ -140,7 +140,7 @@
   };
 
   W.files = function (w) {
-    return el('div', 'w', '<div class="w-title">📥 실습 파일</div><div class="btn-row">' + w.items.map(function (x) { return '<a class="btn" download href="data/' + x[0] + '" data-tap="' + x[0] + ' 받기">' + x[0] + '</a><span class="small muted">' + x[1] + '</span>'; }).join('') + '</div>');
+    return el('div', 'w', '<div class="w-title">📥 실습 파일</div>' + w.items.map(function (x) { return '<div class="btn-row" style="margin-top:.6em"><a class="btn" download href="data/' + x[0] + '" data-tap="' + x[0] + ' 받기">' + x[0] + '</a><span class="small muted">' + x[1] + '</span></div>'; }).join(''));
   };
 
   /* ---------- 그림 도우미 ---------- */

@@ -108,7 +108,7 @@ ggplot(aq, aes(x = Day, y = TempC)) +
        x = "일", y = "일 최고기온 (℃)")
 ` },
     { kicker: '실습 3', title: '내 그래프 만들고 저장하기', min: 24, layout: 'stack',
-      html: LEAD('RStudio에서는 마지막에 <code>ggsave("plot.png", width = 6, height = 4)</code> 를 실행하면 그림 파일로 저장돼요.') + NOTE('<code>geom_smooth(method = "lm")</code> 은 추세 직선을 그려요(17회차). 여기의 method는 그리는 방법이고, 재배방식 열 method와는 달라요.'),
+      html: LEAD('RStudio에서는 마지막에 <code>ggsave("plot.png", width = 6, height = 4)</code> 를 실행하면 그림 파일로 저장돼요.') + NOTE('<code>geom_smooth(method = "lm")</code> 은 추세 직선을 그려요(17회차). 여기의 method는 그리는 방법이고, 재배방식 열 method와는 달라요. <code>aes()</code> 안의 열 이름에는 <b>따옴표를 붙이지 않아요</b>.'),
       widget: RC({ task: '일사량(solar)과 수량(yield)의 산점도를 재배방식(method)별 색으로 그리세요.', title: 'R · 나의 그래프', sol: RS`
 library(ggplot2)
 farm <- read.csv("farm.csv")

@@ -46,7 +46,8 @@ round(prop.table(tab, margin = 1) * 100, 1)  # 행 기준 %
 farm <- read.csv("farm.csv")
 
 aggregate(yield ~ region, data = farm, FUN = mean)
-aggregate(yield ~ region, data = farm, FUN = sd)
+aggregate(yield ~ region, data = farm,
+          FUN = sd)
 
 # 한 표로
 aggregate(yield ~ region, data = farm,
@@ -56,7 +57,8 @@ aggregate(yield ~ region, data = farm,
 farm <- read.csv("farm.csv")
 
 aggregate(yield ~ ___, data = farm, FUN = mean)
-aggregate(yield ~ region, data = farm, FUN = ___)
+aggregate(yield ~ region, data = farm,
+          FUN = ___)
 
 # 한 표로
 aggregate(yield ~ region, data = farm,
@@ -161,7 +163,8 @@ farm <- read.csv("farm.csv")
 d <- farm$water_before - farm$water_after
 mean(d); sd(d)
 
-t.test(farm$water_before, farm$water_after, paired = TRUE)
+t.test(farm$water_before, farm$water_after,
+       paired = TRUE)
 
 # 짝을 무시하면?
 t.test(farm$water_before, farm$water_after)$statistic
@@ -170,7 +173,8 @@ farm <- read.csv("farm.csv")
 d <- farm$water_before - farm$water_after
 mean(d); sd(d)
 
-t.test(farm$water_before, farm$water_after, paired = ___)
+t.test(farm$water_before, farm$water_after,
+       paired = ___)
 
 # 짝을 무시하면?
 t.test(farm$water_before, farm$water_after)$statistic

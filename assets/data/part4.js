@@ -44,7 +44,8 @@ x <- scale(iris[, 1:4])
 ks <- seq(1, 25, by = 2)
 
 acc <- sapply(ks, function(k) {
-  pred <- knn.cv(train = x, cl = iris$Species, k = k)
+  pred <- knn.cv(train = x, cl = iris$Species,
+                 k = k)
   mean(pred == iris$Species)
 })
 round(acc, 3)
@@ -57,7 +58,8 @@ x <- scale(iris[, 1:4])
 ks <- seq(1, 25, by = 2)
 
 acc <- sapply(ks, function(k) {
-  pred <- knn.cv(train = x, cl = iris$Species, k = ___)
+  pred <- knn.cv(train = x, cl = iris$Species,
+                 k = ___)
   mean(pred == iris$___)
 })
 round(acc, 3)
@@ -659,7 +661,8 @@ confint(fit)["method스마트", ]
       html: LEAD('기온·강수·일사·토양이 다르면 수량도 달라져요. 이 조건들을 <b>맞춘 뒤</b> 재배방식의 차이를 봐요.'),
       widget: RC({ task: '토양탄소(soc)와 재배방식(method)을 회귀식에 더하세요.', title: 'R · 수량 비교', sol: RS`
 farm <- read.csv("farm.csv")
-fit <- lm(yield ~ temp + rain + solar + soc + method, data = farm)
+fit <- lm(yield ~ temp + rain + solar +
+            soc + method, data = farm)
 
 round(coef(fit)["method스마트"], 1)      # 차이 (kg/10a)
 round(confint(fit)["method스마트", ], 1) # 95% 신뢰구간
@@ -671,7 +674,8 @@ plot(fitted(fit), residuals(fit), pch = 19, col = "steelblue",
 abline(h = 0, lty = 2)
 ` })`
 farm <- read.csv("farm.csv")
-fit <- lm(yield ~ temp + rain + solar + ___ + ___, data = farm)
+fit <- lm(yield ~ temp + rain + solar +
+            ___ + ___, data = farm)
 
 round(coef(fit)["method스마트"], 1)      # 차이 (kg/10a)
 round(confint(fit)["method스마트", ], 1) # 95% 신뢰구간

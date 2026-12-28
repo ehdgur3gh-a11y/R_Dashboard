@@ -121,7 +121,7 @@ window.R_OUT = {
  "17q8u7t": {
   "t": "       빈도 백분율\n관행     73   48.7\n스마트   77   51.3\n        \n         아니오 예\n  관행       43 30\n  스마트     28 49\n        \n         아니오   예\n  관행     58.9 41.1\n  스마트   36.4 63.6"
  },
- "18fjjh3": {
+ "1m15ygt": {
   "t": "  region  yield\n1   산간 498.08\n2   평야 522.02\n3   해안 514.64\n  region  yield\n1   산간 23.752\n2   평야 28.719\n3   해안 24.080\n  region yield.n yield.mean yield.sd\n1   산간    50.0      498.1     23.8\n2   평야    50.0      522.0     28.7\n3   해안    50.0      514.6     24.1"
  },
  "1ib772": {
@@ -145,7 +145,7 @@ window.R_OUT = {
    "amcu7y-0.webp"
   ]
  },
- "16e6oqk": {
+ "1yblxx2": {
   "t": "[1] 72.52\n[1] 53.166\n\n\tPaired t-test\n\ndata:  farm$water_before and farm$water_after\nt = 16.7, df = 149, p-value <2e-16\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 63.942 81.098\nsample estimates:\nmean difference \n          72.52 \n\n     t \n6.0651 "
  },
  "ou6riq": {
@@ -208,10 +208,10 @@ window.R_OUT = {
  "n9tpw9": {
   "t": "            실제\n예측       setosa versicolor virginica\n  setosa         16          0         0\n  versicolor      0         15         3\n  virginica       0          1        10\n[1] 0.91111"
  },
- "h7dlex": {
+ "1l56n4z": {
   "t": " [1] 0.947 0.947 0.947 0.960 0.953 0.953 0.967 0.967 0.967\n[10] 0.953 0.947 0.953 0.960",
   "i": [
-   "h7dlex-0.webp"
+   "1l56n4z-0.webp"
   ]
  },
  "66k3vm": {
@@ -304,10 +304,10 @@ window.R_OUT = {
  "9etfyt": {
   "t": "\n\tWelch Two Sample t-test\n\ndata:  pct by method\nt = -7.01, df = 148, p-value = 8e-11\nalternative hypothesis: true difference in means between group 관행 and group 스마트 is not equal to 0\n95 percent confidence interval:\n -6.9202 -3.8761\nsample estimates:\n  mean in group 관행 mean in group 스마트 \n              4.5012               9.8993 \n\nmethod스마트 \n      5.4596 \n 2.5 % 97.5 % \n3.9228 6.9964 "
  },
- "81c5h": {
+ "1dk9xyn": {
   "t": "method스마트 \n        20.1 \n 2.5 % 97.5 % \n  14.1   26.0 \n[1] 0.54765",
   "i": [
-   "81c5h-0.webp"
+   "1dk9xyn-0.webp"
   ]
  },
  "1l2z9fm": {

@@ -391,7 +391,7 @@ sapply(split(season$tavg, season$month), gdd)
 ` },
     { kicker: '파일', title: '실습 파일 받아 두기', min: 7,
       html: LEAD('RStudio에서도 같은 코드를 쓰려면 파일을 받아 <b>작업 폴더</b>에 넣으세요.') + '<ol><li>바탕화면 등에 <b>climateR</b> 폴더 만들기</li><li>RStudio: <b>File → New Project → Existing Directory</b>로 그 폴더 선택</li><li>두 파일을 그 폴더로 옮기기</li></ol>' + '<p class="small muted">엑셀로 열면 한글이 깨져 보일 수 있어요. R에서는 정상으로 읽히니 엑셀에서 저장하지 말고 그대로 쓰세요.</p>',
-      widget: { type: 'files', items: [['weather.csv', '2025년 일별 기상 (가상 관측소, 365일)'], ['farm.csv', '벼 재배 농가 150곳 (가상)']] } }
+      widget: { type: 'files', items: [['weather.csv', '2025년 일별 기상 (가상)'], ['farm.csv', '벼 재배 농가 150곳 (가상)']] } }
   ],
   summary: ['함수는 <b>바뀌는 것을 재료로</b> 뽑아 만든다', '작은 자료로 먼저 시험한다', '<code>pmax()</code> 는 원소별, <code>max()</code> 는 전체에서 하나'],
   exit: '내 전공에서 함수로 만들어 두면 좋을 계산을 하나 적어 보세요.',
