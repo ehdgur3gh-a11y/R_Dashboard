@@ -527,7 +527,7 @@ plot(parts, main = "CO2 = 계절 + 추세 + 나머지")
 # 계절 성분: 어느 달에 높고 낮을까?
 round(parts$time.series[1:12, "seasonal"], 1)
 ` },
-    { kicker: '실습 1', title: '추세의 크기 구하기', min: 20, layout: 'stack',
+    { kicker: '실습 1', title: '추세의 크기 구하기', min: 19, layout: 'stack',
       html: LEAD('<b>연평균</b>을 내면 계절이 사라져 추세가 잘 보여요. 회귀의 기울기가 “1년에 얼마나”예요.'),
       widget: RC({ task: '연평균 농도(ppm)를 연도(year)로 설명하는 회귀식을 완성하세요.', title: 'R · 추세의 크기', sol: RS`
 ppm <- as.numeric(aggregate(co2, FUN = mean))  # 연평균

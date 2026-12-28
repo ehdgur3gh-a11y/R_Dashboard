@@ -465,7 +465,7 @@ confint(m2)["method스마트", ]    # 보정 후 신뢰구간
 c(summary(m1)$adj.r.squared, summary(m2)$adj.r.squared)
 AIC(m1, m2)                      # 작을수록 좋음
 ` },
-    { kicker: 'DIAGNOSTICS', title: '모형 건강검진', min: 16, layout: 'stack',
+    { kicker: 'DIAGNOSTICS', title: '모형 건강검진', min: 15, layout: 'stack',
       html: LEAD('잔차에 <b>무늬가 없어야</b> 좋은 모형이에요. VIF는 설명변수끼리 겹치는 정도로, 5~10을 넘으면 의심해요.'),
       widget: RC`
 farm <- read.csv("farm.csv")
@@ -482,7 +482,7 @@ sapply(v, function(k) {
   1 / (1 - summary(lm(f, data = farm))$r.squared)
 })
 ` },
-    { kicker: '실습', title: '나만의 오존 모형 만들기', min: 17, layout: 'stack',
+    { kicker: '실습', title: '나만의 오존 모형 만들기', min: 16, layout: 'stack',
       html: LEAD('변수를 더했을 때 <b>수정된 R²</b>는 커지고 AIC는 작아지는지 보세요. 표준화하면 영향의 크기를 서로 비교할 수 있어요.'),
       widget: RC({ task: 'Wind와 Solar.R을 더한 모형 b를 만들고 a와 비교하세요.', title: 'R · 오존 모형', sol: RS`
 aq <- na.omit(airquality)
