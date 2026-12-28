@@ -16,6 +16,7 @@
       var r = await RLAB.run(jobs[k][1], function () { }, true), h = RLAB.hash(jobs[k][1]), names = [];
       r.images.forEach(function (im, j) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); var n = h + '-' + j + '.webp'; img[n] = c.toDataURL('image/webp', .85).split(',')[1]; names.push(n); });
       out[h] = { t: r.text }; if (names.length) out[h].i = names;
+      if (r.err) throw new Error(r.err);
       REPORT.ok++; log.textContent += '\n===== ' + jobs[k][0] + (names.length ? ' [그림 ' + names.length + ']' : '') + '\n' + r.text + '\n';
     } catch (e) { REPORT.err.push(jobs[k][0] + ': ' + e.message); log.textContent += '\n!!!!! ' + jobs[k][0] + ' 오류: ' + e.message + '\n'; }
   }

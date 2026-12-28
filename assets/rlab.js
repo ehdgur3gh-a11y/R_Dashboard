@@ -16,7 +16,7 @@
   function mean(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
 
   /* ---------- R 실행 엔진 ---------- */
-  var boot = null, inst = null;
+  var boot = null, inst = null, ready = false;
   // 브라우저에서 멈추거나 R을 꺼뜨리는 명령은 안내 문장으로 바꿈 (attach라서 사용자의 ls()에는 보이지 않음)
   var PAGE = 'local({ say <- function(m) function(...) { cat(m, "\\n", sep = ""); invisible(NULL) }\n' +
     'h <- say("도움말은 RStudio에서 열려요. RStudio 콘솔에 같은 명령을 써 보세요.")\n' +
@@ -34,11 +34,12 @@
       for (var k in files) await w.FS.writeFile('/home/web_user/' + k, new TextEncoder().encode(files[k]));
       await w.evalRVoid('options(width = 62, digits = 5)');
       await w.evalRVoid(PAGE);
+      ready = true;
       return w;
     }).catch(function (e) { boot = null; throw e; });
     return boot;
   }
-  function kill() { if (inst) try { inst.close(); } catch (e) { } inst = null; boot = null; }
+  function kill() { if (inst) try { inst.close(); } catch (e) { } inst = null; boot = null; ready = false; }
   async function runR(code, say, clean) {
     say('R을 준비하고 있어요… 처음 한 번은 내려받느라 시간이 걸려요.');
     var w = await start();
@@ -58,7 +59,10 @@
     var sh = await new w.Shelter();
     try {
       var r = await sh.captureR(code, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 460, height: 312, pointsize: 12 } });
-      return { text: r.output.filter(function (o) { return o.type === 'stdout' || o.type === 'stderr'; }).map(function (o) { return o.data; }).join('\n'), images: r.images };
+      // 진짜 오류는 실행을 끝내므로 맨 뒤의 stderr에만 있음 (정상 결과에도 'Error: …' 제목이 나올 수 있음: aov의 Error 항)
+      var tail = [], k = r.output.length;
+      while (k-- && r.output[k].type === 'stderr') { tail.unshift(r.output[k].data); if (/^Error/.test(r.output[k].data)) break; }
+      return { err: /^Error/.test(tail[0] || '') ? tail.join('\n') : '', text: r.output.filter(function (o) { return o.type === 'stdout' || o.type === 'stderr'; }).map(function (o) { return o.data; }).join('\n'), images: r.images };
     } finally { sh.purge(); }
   }
   window.RLAB = { run: runR, hash: hash, kill: kill };
@@ -67,7 +71,7 @@
   var TIPS = [
     [/object '(.+?)' not found/, '<b>$1</b> 이름을 찾지 못했어요. 철자와 대소문자를 확인하세요. 글자라면 따옴표로 감싸고, 직접 만든 이름이라면 만드는 줄부터 실행하세요.'],
     [/could not find function "(.+?)"/, '<b>$1()</b> 함수를 찾지 못했어요. 철자와 대소문자를 확인하세요. 패키지 함수라면 <code>library()</code> 줄이 필요해요.'],
-    [/there is no package called .(.+?)[’'"]/, '<b>$1</b> 패키지를 찾지 못했어요. 이름의 철자를 확인하세요.'],
+    [/there is no package called .(.+?)[’'"]/, '<b>$1</b> 패키지를 찾지 못했어요. 이름의 철자를 확인하세요. 철자가 맞다면 인터넷 연결을 확인하세요.'],
     [/unexpected end of input/, '코드가 끝나지 않았어요. 닫는 괄호 <code>)</code> <code>}</code> 가 빠졌거나, 마지막이 <code>+</code> <code>,</code> 로 끝났는지 보세요.'],
     [/INCOMPLETE_STRING/, '따옴표가 닫히지 않았어요. 여는 따옴표와 닫는 따옴표가 짝이 맞는지 보세요.'],
     [/unexpected input/, 'R이 모르는 기호가 있어요. 둥근 따옴표(“ ”)를 곧은 따옴표(")로 바꾸고, 한글 입력 상태로 쓴 기호가 있는지 보세요.'],
@@ -145,15 +149,15 @@
       var stopped = new Promise(function (_, no) { var t = setInterval(function () { if (busy !== id) clearInterval(t); else if (!inst && !boot) { clearInterval(t); no(new Error('실행을 멈췄어요. 다시 실행하면 R을 새로 시작해요.')); } }, 300); });
       try {
         var r = await Promise.race([runR(ta.value, function (s) { place(false); out.innerHTML = '<div class="rc-lab">⏳ ' + s + '</div>'; }), stopped]);
-        out.innerHTML = /^Error/m.test(r.text) ? '<div class="rc-lab err">⚠ 오류가 났어요. 메시지를 읽고 고쳐 보세요.</div>' : '<div class="rc-lab live">✔ 방금 실행한 결과</div>';
-        var h = /^Error/m.test(r.text) && tip(r.text.slice(r.text.search(/^(Warning in file|Error)/m))); if (h) out.appendChild(h);
+        out.innerHTML = r.err ? '<div class="rc-lab err">⚠ 오류가 났어요. 메시지를 읽고 고쳐 보세요.</div>' : '<div class="rc-lab live">✔ 방금 실행한 결과</div>';
+        var h = r.err && tip(r.err); if (h) out.appendChild(h);
         if (r.text) { var p = el('pre'); p.textContent = r.text; out.appendChild(p); }
         var at = place(r.images.length && r.text);
         r.images.forEach(function (im) { var c = el('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); at.appendChild(c); });
         if (!r.text && !r.images.length) out.appendChild(el('p', 'muted small', '오류 없이 실행됐어요. 화면에 출력하는 명령이 없었어요.'));
       } catch (e) {
-        var net = /import|fetch|network|load/i.test(e.message) && !inst;
-        if (!e.message) kill();   // R 자체가 꺼진 경우: 다음 실행에서 새로 시작
+        var net = /import|fetch|network|load/i.test(e.message) && !ready;
+        if (!e.message || net) kill();   // R 자체가 꺼진 경우: 다음 실행에서 새로 시작
         out.innerHTML = '<div class="rc-lab err">⚠ 오류</div>';
         var hint = !net && e.message && tip(e.message); if (hint) out.appendChild(hint);
         var q = el('pre', 'err'); q.textContent = net ? 'R을 내려받지 못했어요. 인터넷 연결을 확인하거나 RStudio에서 실행하세요.' : e.message || 'R이 멈췄어요. ▶ 실행을 다시 누르면 새로 시작해요.'; out.appendChild(q);
