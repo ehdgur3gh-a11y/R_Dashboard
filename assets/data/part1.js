@@ -72,7 +72,7 @@ tmax - tmin       # 일교차
 tmax * 9 / 5 + 32
 ` },
     { kicker: '실습 2', title: '함수와 도움말', min: 20, layout: 'stack',
-      html: LEAD('함수는 <b>이름(재료)</b> 모양으로 써요. 여러 값은 <code>c()</code>로 묶어요.') + NOTE('RStudio에서는 <code>?mean</code> 을 실행하면 도움말이 열려요.'),
+      html: LEAD('함수는 <b>이름(재료)</b> 모양으로 써요. 여러 값은 <code>c()</code>로 묶어요.') + NOTE('RStudio에서는 <code>?mean</code> 을 실행하면 도움말이 열려요. 숫자는 <code>32.48571</code>처럼 더 길게 나오지만 같은 값이에요. 이 페이지는 다섯 자리쯤으로 줄여 보여 줘요.'),
       widget: RC`
 week <- c(31.2, 33.5, 34.1, 32.8, 35.2, 30.9, 29.7)
 
@@ -170,7 +170,7 @@ mean(tmax[___])
         { text: '지역: 해안 / 평야 / 산간', bin: 2, why: '정해진 범주예요 (factor).' },
         { text: '재배방식: 관행 / 스마트', bin: 2, why: '집단을 나누는 변수는 요인형으로 다뤄요.' }] } },
     { kicker: '3D', title: '그릇의 모양을 눈으로 보기', min: 10, layout: 'split-r',
-      html: LEAD('블록 하나가 값 하나, <b>색은 자료형</b>이에요. 네 그릇이 어떻게 다른지 비교해 보세요.') + '<ul><li><b>벡터</b>와 <b>행렬</b>은 한 가지 색만 담아요.</li><li><b>리스트</b>는 크기가 다른 것도 담아요.</li><li><b>데이터프레임</b>은 길이가 같은 벡터를 나란히 세운 표예요.</li></ul>' + NOTE('⑤와 ⑥에서 <b>열</b>과 <b>행</b>을 꺼내 보세요. 다음 장에서 같은 표를 코드로 만들어요.'),
+      html: LEAD('블록 하나가 값 하나, <b>색은 자료형</b>이에요. 네 그릇이 어떻게 다른지 비교해 보세요.') + '<ul><li><b>벡터</b>와 <b>행렬</b>은 한 가지 색만 담아요.</li><li><b>리스트</b>는 크기가 다른 것도 담아요.</li><li><b>데이터프레임</b>은 길이가 같은 벡터를 나란히 세운 표예요.</li></ul>' + NOTE('⑤와 ⑥에서 <b>열</b>과 <b>행</b>을 꺼내 보세요. 다음 장에서 이 표에 이틀을 더해 코드로 만들어요.'),
       widget: { type: 'boxes' } },
     { kicker: 'CREATE', title: '데이터프레임 만들고 꺼내기', min: 20, layout: 'stack',
       html: LEAD('열은 <code>$</code> 로, 행과 열은 <code>[행, 열]</code> 로 꺼내요. 쉼표 앞이 행, 뒤가 열이에요.'),
@@ -188,7 +188,7 @@ wx$hot <- wx$tmax >= 33   # 새 열 추가
 wx
 ` },
     { kicker: 'EXPLORE', title: '자료를 받으면 가장 먼저 할 일', min: 20, layout: 'stack',
-      html: LEAD('R에 들어 있는 <b>airquality</b>는 1973년 5~9월 뉴욕의 실제 대기 관측 자료예요. 오존(ppb), 일사량(ly), 풍속(mph), 기온(℉)이 들어 있어요.'),
+      html: LEAD('R에 들어 있는 <b>airquality</b>는 1973년 5~9월 뉴욕의 실제 대기 관측 자료예요. 오존(ppb), 일사량(ly), 풍속(mph), 일 최고기온(℉)이 들어 있어요.'),
       widget: RC`
 head(airquality)      # 앞 6줄
 dim(airquality)       # 행, 열 개수
@@ -218,7 +218,7 @@ nrow(aq); nrow(full)
 table(aq$Month, is.na(aq$Ozone))
 ` },
     { kicker: '실습 2', title: '화씨를 섭씨로 바꿔 요약하기', min: 25, layout: 'stack',
-      widget: RC({ task: '기온(℉)을 섭씨로 바꾼 열 TempC를 만들고, 7월의 평균을 구하세요.', title: 'R · 섭씨로 바꾸기', sol: RS`
+      widget: RC({ task: '일 최고기온(℉)을 섭씨로 바꾼 열 TempC를 만들고, 7월의 평균을 구하세요.', title: 'R · 섭씨로 바꾸기', sol: RS`
 aq <- airquality
 aq$TempC <- (aq$Temp - 32) * 5 / 9
 
@@ -235,7 +235,7 @@ mean(july$___)
 `, html: LEAD('섭씨 = (화씨 − 32) × 5 ÷ 9') }
   ],
   summary: ['데이터프레임: <b>행은 관측 대상, 열은 변수</b>', '자료를 받으면 <code>head · dim · str · summary</code> 부터', 'NA는 0이 아니다. <b>개수와 이유를 확인</b>한 뒤 처리한다'],
-  exit: '강수량 자료의 빈칸을 0으로 채우면 어떤 문제가 생길까요?'
+  exit: '강수량 자료의 빈칸이 “비가 안 온 날”일 때와 “관측이 빠진 날”일 때, 각각 어떻게 처리해야 할까요?'
 },
 {
   n: 4, part: 'Ⅰ', classMin: 75, title: '조건문과 반복문', subtitle: 'if·ifelse·for·while로 흐름 만들기',
@@ -390,7 +390,7 @@ sum(season$tmax >= 33)              # 폭염일수
 sapply(split(season$tavg, season$month), gdd)
 ` },
     { kicker: '파일', title: '실습 파일 받아 두기', min: 7,
-      html: LEAD('RStudio에서도 같은 코드를 쓰려면 파일을 받아 <b>작업 폴더</b>에 넣으세요.') + '<ol><li>바탕화면 등에 <b>climateR</b> 폴더 만들기</li><li>RStudio: <b>File → New Project → Existing Directory</b>로 그 폴더 선택</li><li>두 파일을 그 폴더로 옮기기</li></ol>',
+      html: LEAD('RStudio에서도 같은 코드를 쓰려면 파일을 받아 <b>작업 폴더</b>에 넣으세요.') + '<ol><li>바탕화면 등에 <b>climateR</b> 폴더 만들기</li><li>RStudio: <b>File → New Project → Existing Directory</b>로 그 폴더 선택</li><li>두 파일을 그 폴더로 옮기기</li></ol>' + '<p class="small muted">엑셀로 열면 한글이 깨져 보일 수 있어요. R에서는 정상으로 읽히니 엑셀에서 저장하지 말고 그대로 쓰세요.</p>',
       widget: { type: 'files', items: [['weather.csv', '2025년 일별 기상 (가상 관측소, 365일)'], ['farm.csv', '벼 재배 농가 150곳 (가상)']] } }
   ],
   summary: ['함수는 <b>바뀌는 것을 재료로</b> 뽑아 만든다', '작은 자료로 먼저 시험한다', '<code>pmax()</code> 는 원소별, <code>max()</code> 는 전체에서 하나'],

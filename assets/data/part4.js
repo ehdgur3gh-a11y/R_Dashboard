@@ -159,7 +159,7 @@ rbind(훈련 = c(큰나무 = rmse(big, farm[idx, ]),
       검증 = c(rmse(big, farm[-idx, ]), rmse(small, farm[-idx, ])))
 ` },
     { kicker: 'NEXT', title: '나무를 여러 그루 심으면: 랜덤 포레스트', min: 10,
-      html: LEAD('자료와 변수를 조금씩 다르게 뽑아 나무를 수백 그루 만들고 <b>다수결이나 평균</b>으로 답해요. 한 그루보다 안정적이지만 규칙을 한눈에 보기는 어려워요.') + NOTE('R에서는 <code>randomForest</code> 나 <code>ranger</code> 패키지를 써요. 사용법은 rpart와 거의 같아요.'),
+      html: LEAD('자료와 변수를 조금씩 다르게 뽑아 나무를 수백 그루 만들고 <b>다수결이나 평균</b>으로 답해요. 한 그루보다 안정적이지만 규칙을 한눈에 보기는 어려워요.') + NOTE('R에서는 <code>randomForest</code> 나 <code>ranger</code> 패키지를 써요. 모형을 만드는 식은 rpart와 거의 같아요. 예측값을 꺼내는 방법은 패키지마다 달라서 도움말을 확인하세요.'),
       widget: { type: 'ox', items: [
         { q: '나무는 깊을수록 새 자료를 잘 맞힌다.', a: 'X', e: '너무 깊으면 과적합돼요. 가지치기가 필요해요.' },
         { q: '의사결정나무는 표준화를 꼭 해야 한다.', a: 'X', e: '한 번에 변수 하나의 크고 작음만 보므로 단위의 영향을 받지 않아요.' }] } }
@@ -718,7 +718,7 @@ cor.test(temp, rain)                             # 4. 분석
 R.version.string                                 # 5. 환경 기록
 ` },
     { kicker: 'MAP', title: '질문에 맞는 방법 찾기', min: 14, layout: 'stack',
-      html: TABLE(['내 질문', '방법', 'R 함수', '회차'], [['어떤 모양으로 퍼져 있나?', '기술통계·히스토그램', '<code>summary · hist</code>', '11·12'], ['두 집단의 평균이 다른가?', 't-검정', '<code>t.test</code>', '13'], ['세 집단 이상의 평균이 다른가?', '분산분석', '<code>aov · TukeyHSD</code>', '15'], ['두 범주가 관련 있나?', '카이제곱 검정', '<code>chisq.test</code>', '16'], ['얼마나 달라지나? 얼마가 될까?', '회귀분석', '<code>lm · predict</code>', '17·18'], ['어느 집단에 속할까?', '분류', '<code>knn · rpart · svm</code>', '19~21'], ['비슷한 것끼리 묶으면?', '군집분석', '<code>kmeans · hclust</code>', '22'], ['무엇이 함께 나타나나?', '연관규칙', '<code>apriori</code>', '23'], ['글에 어떤 말이 많나?', '텍스트마이닝', '<code>strsplit · table</code>', '24'], ['오랫동안 늘거나 줄었나?', '추세 분석', '<code>stl · lm</code>', '25']]) },
+      html: TABLE(['내 질문', '방법', 'R 함수', '회차'], [['어떤 모양으로 퍼져 있나?', '기술통계·히스토그램', '<code>summary · hist</code>', '6·11·12'], ['두 집단의 평균이 다른가?', 't-검정', '<code>t.test</code>', '13'], ['세 집단 이상의 평균이 다른가?', '분산분석', '<code>aov · TukeyHSD</code>', '15'], ['두 범주가 관련 있나?', '카이제곱 검정', '<code>chisq.test</code>', '16'], ['얼마나 달라지나? 얼마가 될까?', '회귀분석', '<code>lm · predict</code>', '17·18'], ['어느 집단에 속할까?', '분류', '<code>knn · rpart · svm</code>', '19~21'], ['비슷한 것끼리 묶으면?', '군집분석', '<code>kmeans · hclust</code>', '22'], ['무엇이 함께 나타나나?', '연관규칙', '<code>apriori</code>', '23'], ['글에 어떤 말이 많나?', '텍스트마이닝', '<code>strsplit · table</code>', '24'], ['오랫동안 늘거나 줄었나?', '추세 분석', '<code>stl · lm</code>', '25']]) },
     { kicker: 'QUIZ', title: '한 학기 되짚기', min: 14,
       widget: [{ type: 'sort', q: '어떤 방법이 알맞을까요?', bins: ['회귀', '분산분석', '군집분석'], items: [
         { text: '세 지역의 평균 수량 비교하기', bin: 1, why: '세 집단의 평균 비교예요. (15회차)' },

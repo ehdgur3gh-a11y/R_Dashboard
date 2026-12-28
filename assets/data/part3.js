@@ -69,7 +69,7 @@ aggregate(yield ~ region, data = farm,
   ],
   summary: ['치우친 자료는 <b>평균과 중앙값</b>을 함께 본다', '표준편차는 원래 단위로 나타낸 흩어짐이다', '보고할 때는 대상·표본 수·단위를 빠뜨리지 않는다'],
   exit: '평균만 보고하면 놓칠 수 있는 정보를 하나 적어 보세요.',
-  homework: '10회차에 받은 자료의 기온과 강수량을 기술통계로 요약해 보세요.'
+  homework: '10회차에 받은 자료의 기온과 강수량을 기술통계로 요약해 보세요. 강수량의 빈칸이 “비가 안 온 날”이라는 뜻이면 0으로 바꾼 뒤 요약하세요.'
 },
 {
   n: 12, part: 'Ⅲ', classMin: 75, title: '분포와 이상값 살피기', subtitle: '상자그림·정규분포·Q-Q 그림',
@@ -90,7 +90,8 @@ boxplot(yield ~ region, data = farm, col = "lightblue",
         xlab = "지역", ylab = "수량 (kg/10a)")
 
 boxplot.stats(airquality$Ozone)$out   # 오존의 이상값 후보
-airquality[which(airquality$Ozone > 130), ]   # 그날의 날씨
+# 그날의 날씨 (which: TRUE인 행 번호만, NA는 빠짐)
+airquality[which(airquality$Ozone > 130), ]
 ` },
     { kicker: 'NORMAL', title: '정규분포와 표준화', min: 14, layout: 'stack',
       html: CARDS(2, [['🔔', '정규분포', '평균을 중심으로 좌우가 같은 종 모양. 약 <b>68%</b>가 평균 ± 1표준편차, 약 <b>95%</b>가 ± 2표준편차 안에 있어요.'], ['📐', '표준화 z', 'z = (값 − 평균) ÷ 표준편차. “평균에서 <b>표준편차 몇 개만큼</b> 떨어졌나”를 나타내요.']]),
@@ -105,14 +106,15 @@ z <- scale(c(21, 25, 29))[, 1]
 z
 ` },
     { kicker: '실습 2', title: '정규분포에 가까운지 확인하기', min: 17, layout: 'stack',
-      html: LEAD('Q-Q 그림의 점이 <b>직선에 가까우면</b> 정규분포와 비슷해요. 검정값만 보지 말고 그림을 먼저 보세요.'),
+      html: LEAD('Q-Q 그림의 점이 <b>직선에 가까우면</b> 정규분포와 비슷해요. 그림을 먼저 보고 검정값을 함께 보세요.') + NOTE('<code>shapiro.test()</code>의 p값이 <b>0.05보다 작으면</b> 정규분포로 보기 어려워요(오존). 크면 정규분포가 아니라고 할 근거가 부족한 거예요(수량). p값의 뜻은 13회차에서 배워요.'),
       widget: RC`
 farm <- read.csv("farm.csv")
-par(mfrow = c(1, 2))
+par(mfrow = c(1, 2))   # 그림 두 개를 나란히
 qqnorm(farm$yield, main = "수량")
 qqline(farm$yield, col = "red")
 qqnorm(airquality$Ozone, main = "오존")
 qqline(airquality$Ozone, col = "red")
+par(mfrow = c(1, 1))   # 원래대로
 
 shapiro.test(farm$yield)$p.value
 shapiro.test(airquality$Ozone)$p.value
@@ -281,8 +283,8 @@ shapiro.test(residuals(fit))$p.value                # 정규성
 oneway.test(yield ~ region, data = farm)$p.value
 ` },
     { kicker: '실습 2', title: '두 요인을 함께: 지역 × 재배방식', min: 32, layout: 'stack',
-      html: LEAD('<b>상호작용</b>은 “재배방식의 효과가 지역에 따라 다른가?”를 묻는 항이에요. 그림의 선이 <b>나란하면</b> 상호작용이 작아요.'),
-      widget: RC({ task: '두 요인과 상호작용을 함께 보려면 region과 method를 어떤 기호로 이을까요?', title: 'R · 이원분산분석', sol: RS`
+      html: LEAD('<b>상호작용</b>은 “재배방식의 효과가 지역에 따라 다른가?”를 묻는 항이에요. 식에 <code>A + B</code>라고 쓰면 두 효과만, <code>A * B</code>라고 쓰면 상호작용까지 넣어요. 그림의 선이 <b>나란하면</b> 상호작용이 작아요.'),
+      widget: RC({ task: '두 요인의 효과와 상호작용을 모두 넣는 기호를 빈칸에 쓰세요.', title: 'R · 이원분산분석', sol: RS`
 farm <- read.csv("farm.csv")
 
 fit2 <- aov(yield ~ region * method, data = farm)
@@ -477,6 +479,7 @@ fit <- lm(yield ~ temp + rain + solar + soc + method, data = farm)
 par(mfrow = c(1, 2))
 plot(fit, which = 1)    # 잔차 vs 예측값
 plot(fit, which = 2)    # 잔차 Q-Q
+par(mfrow = c(1, 1))    # 원래대로
 
 # VIF 직접 계산(숫자 변수끼리): 1 / (1 - R²)
 v <- c("temp", "rain", "solar", "soc")

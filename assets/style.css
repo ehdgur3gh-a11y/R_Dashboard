@@ -670,3 +670,6 @@ a.btn { text-decoration: none; }
 @media (max-width: 600px) { .layer-code { white-space: pre-wrap; } .layer-code .ly { padding-left: 2.2em; text-indent: -2.2em; } .layer-code i { text-indent: 0; } }
 .fb, .ox-fb, .why { scroll-margin: 1em 0 1.2em; }
 @media (max-width: 1200px) { body.present .fb, body.present .ox-fb, body.present .why { scroll-margin-bottom: 5.5em; } }
+.w-r.stale .rc-out pre, .w-r.stale .rc-out img, .w-r.stale .rc-out canvas, .w-r.stale .rc-fig { opacity: .4; }
+.w-r.stale .rc-out > .rc-lab:first-child { color: var(--no); }
+.w-r.stale .rc-out > .rc-lab:first-child::after { content: ' · 고치기 전 결과예요. ▶ 실행을 누르세요'; }

@@ -143,7 +143,7 @@ ggplot(farm, aes(x = ___, y = ___, color = ___)) +
       widget: { type: 'reveal', cols: 2, items: [
         { icon: '📁', front: 'cannot open file … No such file', back: '폴더가 다르거나 이름이 틀렸어요. <code>list.files()</code> 로 확인하세요.' },
         { icon: '🔤', front: '한글이 ���로 보이거나 invalid multibyte string 오류', back: '인코딩이 달라요. <code>fileEncoding = "CP949"</code> 를 넣어 보세요.' },
-        { icon: '🔢', front: '숫자 열이 문자로 읽힘', back: '쉼표(1,200)나 “-” 같은 글자가 섞였어요. <code>gsub()</code> 로 지운 뒤 as.numeric()을 쓰세요.' },
+        { icon: '🔢', front: '숫자 열이 문자로 읽힘', back: '쉼표(1,200)나 빈 값 표시 “-”가 섞였어요. 쉼표는 <code>gsub()</code> 로 지우고, “-”만 적힌 칸은 NA로 바꾼 뒤 as.numeric()을 쓰세요. “-”를 모두 지우면 영하 기온이 영상이 돼요.' },
         { icon: '🏷️', front: '열 이름이 V1, V2로 나옴', back: '첫 줄이 이름이 아니라고 읽었어요. <code>header = TRUE</code> 를 확인하세요.' }] } },
     { kicker: '실습 1', title: 'CSV 읽고 확인하기', min: 14, layout: 'stack',
       html: LEAD('읽은 다음에는 꼭 <b>행 수, 열 이름, 자료형, 결측치</b>를 확인하세요.'),
@@ -302,7 +302,7 @@ wx |>
         { q: '반복해서 요청할 때는 사이에 쉬는 시간을 둔다.', a: 'O', e: '<code>Sys.sleep(1)</code> 로 서버에 부담을 줄여요.' }] } },
     { kicker: 'API', title: '오픈 API로 대기질 자료 받기', min: 14, layout: 'stack',
       html: LEAD('공공데이터포털에서 <b>활용신청 → 인증키 발급</b> 뒤에 써요. 키는 코드 밖(<code>.Renviron</code>)에 저장해요.'),
-      widget: RC({ local: true, title: 'R · 에어코리아 API', note: '인증키가 필요해서 RStudio에서 실행해요.<br><br>① <code>install.packages("usethis")</code> 를 한 번 실행한 뒤 <code>usethis::edit_r_environ()</code> 으로 .Renviron 파일을 열고 <code>DATA_KEY=내인증키</code> 한 줄 저장 (키가 두 가지면 <b>Encoding</b> 키)<br>② R 다시 시작<br>③ 코드 실행<br><br>주소와 항목 이름은 포털의 활용 가이드에서 최신 내용을 확인하세요.' })`
+      widget: RC({ local: true, title: 'R · 에어코리아 API', note: '인증키가 필요해서 RStudio에서 실행해요.<br><br>① <code>install.packages("usethis")</code> 를 한 번 실행한 뒤 <code>usethis::edit_r_environ()</code> 으로 .Renviron 파일을 열고 <code>DATA_KEY=내인증키</code> 한 줄 저장 (키가 두 가지면 <b>Encoding</b> 키)<br>② R 다시 시작<br>③ 코드 실행<br><br>주소와 항목 이름, 시도 이름은 포털의 활용 가이드에서 최신 내용을 확인하세요.' })`
 # install.packages("jsonlite")   # 처음 한 번
 library(jsonlite)
 
@@ -311,7 +311,7 @@ base <- paste0("http://apis.data.go.kr/B552584/",
   "ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty")
 url <- paste0(base, "?serviceKey=", key,
   "&returnType=json&numOfRows=100&pageNo=1",
-  "&sidoName=", URLencode("전남", reserved = TRUE),
+  "&sidoName=", URLencode("서울", reserved = TRUE),
   "&ver=1.0")
 
 res <- fromJSON(url)
@@ -342,6 +342,6 @@ mean(tab$rain)
   ],
   summary: ['<b>파일 → API → 스크래핑</b> 순서로 찾아본다', '인증키는 비밀번호: 코드에 적지 않는다', '출처·기간·받은 날짜를 기록한다'],
   exit: '분석해 보고 싶은 자료와 받을 곳을 하나 적어 보세요.',
-  homework: '기상자료개방포털에서 관심 지역의 일별 자료 1년 치를 CSV로 받아 보세요.'
+  homework: '기상자료개방포털에서 관심 지역의 일별 자료 1년 치를 CSV로 받고, 강수량의 빈칸이 무슨 뜻인지 자료 설명에서 찾아보세요.'
 }
 );

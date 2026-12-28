@@ -17,6 +17,14 @@
 
   /* ---------- R 실행 엔진 ---------- */
   var boot = null, inst = null;
+  // 브라우저에서 멈추거나 R을 꺼뜨리는 명령은 안내 문장으로 바꿈 (attach라서 사용자의 ls()에는 보이지 않음)
+  var PAGE = 'local({ say <- function(m) function(...) { cat(m, "\\n", sep = ""); invisible(NULL) }\n' +
+    'h <- say("도움말은 RStudio에서 열려요. RStudio 콘솔에 같은 명령을 써 보세요.")\n' +
+    'q <- say("이 페이지에서는 R을 끄지 않아도 돼요. RStudio에서 쓰는 명령이에요.")\n' +
+    'e <- list(help = h, help.search = h, help.start = h, example = h, q = q, quit = q,\n' +
+    'install.packages = say("이 페이지에서는 설치하지 않아도 돼요. library()만 쓰면 자동으로 준비돼요. 설치는 RStudio에서 하세요."),\n' +
+    'View = function(x, ...) { cat("표 창은 RStudio에서 열려요. 여기서는 앞 6줄만 보여 드려요.\\n"); print(utils::head(x)) })\n' +
+    'e[["?"]] <- h; attach(e, name = "page", warn.conflicts = FALSE) })';
   function start() {
     if (!boot) boot = import(WEBR + 'webr.mjs').then(async function (m) {
       var w = new m.WebR({ baseUrl: WEBR });
@@ -25,6 +33,7 @@
       var files = window.R_FILES || {};
       for (var k in files) await w.FS.writeFile('/home/web_user/' + k, new TextEncoder().encode(files[k]));
       await w.evalRVoid('options(width = 62, digits = 5)');
+      await w.evalRVoid(PAGE);
       return w;
     }).catch(function (e) { boot = null; throw e; });
     return boot;
@@ -67,7 +76,9 @@
       (w.sol ? '<button type="button" data-a="sol">정답</button>' : '') + '<button type="button" data-a="copy">복사</button><button type="button" data-a="reset" title="처음 코드로">↺</button></div>' +
       (w.task ? '<div class="rc-task">✏️ ' + w.task + '</div>' : '') +
       '<div class="rc-grid"><div class="rc-code"><div class="rc-in"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="R 코드"></textarea></div></div><div class="rc-out" aria-live="polite"></div><div class="rc-fig"></div></div>';
-    var ta = box.querySelector('textarea'), pre = box.querySelector('pre'), out = box.querySelector('.rc-out'), fig = box.querySelector('.rc-fig'), grid = box.querySelector('.rc-grid'), btn = box.querySelector('.run'), busy = 0;
+    var ta = box.querySelector('textarea'), pre = box.querySelector('pre'), out = box.querySelector('.rc-out'), fig = box.querySelector('.rc-fig'), grid = box.querySelector('.rc-grid'), btn = box.querySelector('.run'), busy = 0, shown = '';
+    // 코드를 고치면 화면의 결과가 옛것임을 알림
+    function stale() { box.classList.toggle('stale', ta.value !== shown && !!grid.querySelector('.rc-out pre, .rc-out img, .rc-out canvas')); }
     function sync() { pre.innerHTML = paint(ta.value); }
     // 글 결과가 코드보다 길면 그래프를 코드 아래 빈자리(PC)로 보냄
     function place(text) {
@@ -82,11 +93,16 @@
       var at = place(o.i && o.t); (o.i || []).forEach(function (u) { var g = el('img'); g.alt = 'R 그래프 결과'; g.src = 'assets/plots/' + u; at.appendChild(g); });
       if (o.t) out.querySelector('pre').textContent = o.t;
     }
-    function set(v) { ta.value = v; sync(); preview(); }
-    ta.addEventListener('input', sync);
+    function set(v) { ta.value = shown = v; sync(); preview(); stale(); }
+    var rows = 0;
+    ta.addEventListener('input', function () {
+      sync(); stale();
+      var n = ta.value.split('\n').length; if (n !== rows) { rows = n; box.dispatchEvent(new CustomEvent('r-done', { bubbles: true })); }   // 줄이 늘면 화면에 다시 맞춤
+    });
     async function go() {
       if (busy) { kill(); return; }
       if (ta.value.indexOf('___') >= 0) { place(false); out.innerHTML = '<div class="rc-lab err">✏️ 빈칸이 남아 있어요</div><p class="small" style="margin:0"><code>___</code> 자리를 모두 채운 뒤 다시 실행하세요. 막히면 <b>정답</b>을 눌러 비교해 보세요.</p>'; return; }
+      shown = ta.value; stale();
       var id = busy = Date.now(); btn.textContent = '■ 멈춤'; btn.classList.add('stop');
       var stopped = new Promise(function (_, no) { var t = setInterval(function () { if (busy !== id) clearInterval(t); else if (!inst && !boot) { clearInterval(t); no(new Error('실행을 멈췄어요. 다시 실행하면 R을 새로 시작해요.')); } }, 300); });
       try {
@@ -98,10 +114,11 @@
         if (!r.text && !r.images.length) out.appendChild(el('p', 'muted small', '오류 없이 실행됐어요. 화면에 출력하는 명령이 없었어요.'));
       } catch (e) {
         var net = /import|fetch|network|load/i.test(e.message) && !inst;
+        if (!e.message) kill();   // R 자체가 꺼진 경우: 다음 실행에서 새로 시작
         out.innerHTML = '<div class="rc-lab err">⚠ 오류</div>';
-        var q = el('pre', 'err'); q.textContent = net ? 'R을 내려받지 못했어요. 인터넷 연결을 확인하거나 RStudio에서 실행하세요.' : e.message; out.appendChild(q);
+        var q = el('pre', 'err'); q.textContent = net ? 'R을 내려받지 못했어요. 인터넷 연결을 확인하거나 RStudio에서 실행하세요.' : e.message || 'R이 멈췄어요. ▶ 실행을 다시 누르면 새로 시작해요.'; out.appendChild(q);
       }
-      busy = 0; btn.textContent = '▶ 실행'; btn.classList.remove('stop');
+      stale(); busy = 0; btn.textContent = '▶ 실행'; btn.classList.remove('stop');
       box.dispatchEvent(new CustomEvent('r-done', { bubbles: true }));
     }
     if (btn) btn.addEventListener('click', go);
@@ -335,7 +352,7 @@
     function hat(t, s) { return B0 + B1 * t + B2 * s; }
     function sg(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2); }
 
-    var L = lab('🧊 그림을 끌어서 돌려 보세요', [['sol', '일사량 (MJ/㎡)', 13, 17, .5, 15], ['yaw', '돌리기 (°)', -180, 180, 5, 0]], '막대로 자르고 돌리기');
+    var L = lab('🧊 그림을 끌어서 돌려 보세요', [['sol', '일사량 (MJ/㎡/일)', 13, 17, .5, 15], ['yaw', '돌리기 (°)', -180, 180, 5, 0]], '막대로 자르고 돌리기');
     var CX = VW / 2, CY = 130, K = 94, RX = [21, 27], RZ = [11, 20], RY = [430, 620];
     var nx = scale(RX[0], RX[1], -1, 1), nz = scale(RZ[0], RZ[1], -1, 1), ny = scale(RY[0], RY[1], -.88, .88);
     var STEP = [

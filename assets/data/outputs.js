@@ -124,19 +124,19 @@ window.R_OUT = {
  "18fjjh3": {
   "t": "  region  yield\n1   산간 498.08\n2   평야 522.02\n3   해안 514.64\n  region  yield\n1   산간 23.752\n2   평야 28.719\n3   해안 24.080\n  region yield.n yield.mean yield.sd\n1   산간    50.0      498.1     23.8\n2   평야    50.0      522.0     28.7\n3   해안    50.0      514.6     24.1"
  },
- "1mfkw4e": {
+ "1ib772": {
   "t": "[1] 135 168\n    Ozone Solar.R Wind Temp Month Day\n62    135     269  4.1   84     7   1\n117   168     238  3.4   81     8  25",
   "i": [
-   "1mfkw4e-0.webp"
+   "1ib772-0.webp"
   ]
  },
  "eqebqw": {
   "t": "[1] 0.84134\n[1] 0.02275\n[1] 28.29\n[1] -1  0  1"
  },
- "1njgsd2": {
+ "iqfx4s": {
   "t": "[1] 0.23917\n[1] 2.7896e-08",
   "i": [
-   "1njgsd2-0.webp"
+   "iqfx4s-0.webp"
   ]
  },
  "amcu7y": {
@@ -196,10 +196,10 @@ window.R_OUT = {
  "dr5dt5": {
   "t": "method스마트 \n       19.97 \nmethod스마트 \n      20.054 \n 2.5 % 97.5 % \n14.065 26.042 \n[1] 0.12818 0.54765\n   df    AIC\nm1  3 1401.8\nm2  7 1307.2"
  },
- "gxz5yp": {
+ "126vr3w": {
   "t": "  temp   rain  solar    soc \n1.3147 1.0022 1.3369 1.1377 ",
   "i": [
-   "gxz5yp-0.webp"
+   "126vr3w-0.webp"
   ]
  },
  "5dh4zb": {
