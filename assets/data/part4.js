@@ -245,6 +245,9 @@ round(rowMeans(res), 3)
     { kicker: 'K-MEANS', title: '배정하고, 옮기고, 되풀이하기', min: 25,
       html: '<ol><li>중심 k개를 무작위로 놓는다</li><li>각 점을 <b>가장 가까운 중심</b>에 배정한다</li><li>중심을 묶음의 <b>평균 위치</b>로 옮긴다</li><li>배정이 바뀌지 않을 때까지 2~3을 되풀이한다</li></ol>' + NOTE('처음 중심에 따라 결과가 달라질 수 있어요. R에서는 <code>nstart = 25</code> 로 여러 번 시작해 가장 좋은 결과를 골라요.', 'warn'),
       widget: { type: 'kmeans' } },
+    { kicker: '3D', title: '변수가 셋이어도 원리는 같아요', min: 12, layout: 'split-r',
+      html: LEAD('지점 60곳을 <b>기온·일사량·강수량</b>으로 묶어요. 변수가 늘어도 <b>배정 → 이동</b>을 되풀이하는 것은 같아요.') + '<ul><li><b>다음 단계</b>를 누르며 중심(◆)이 움직이는 길을 보세요.</li><li><b>중심을 다시 뽑으면</b> 결과가 달라지기도 해요.</li><li><b>표준화를 끄고</b> 끝까지 가면 어떻게 묶이나요?</li></ul>' + NOTE('강수량은 천 mm대, 기온은 십 ℃대예요. 그대로 거리를 재면 강수량이 거의 다 정해 버려요. 그래서 먼저 <code>scale()</code>로 <b>표준화</b>해요.', 'warn') + '<p class="small muted">원리를 보여 주려고 만든 가상 자료예요.</p>',
+      widget: { type: 'kmeans3' } },
     { kicker: 'HOW MANY', title: '군집은 몇 개가 좋을까?', min: 20, layout: 'stack',
       html: LEAD('군집 수를 늘리면 군집 내 제곱합은 줄어들기 마련이에요. 줄어드는 속도가 <b>꺾이는 지점(엘보)</b>을 찾아요.'),
       widget: RC`

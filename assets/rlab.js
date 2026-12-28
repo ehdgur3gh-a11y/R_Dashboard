@@ -282,9 +282,27 @@
     L.btn('최소제곱 직선 보기', function () { L.set('a', +A.toFixed(2)); L.set('b', +B.toFixed(3)); L.v.a = A; L.v.b = B; L.draw(); }, false, '정답과 비교'); L.draw(); return L.box;
   };
 
+  /* 3D 그림 공통: 끌어서 돌리기 (stop: 움직이던 시점을 멈추는 함수) */
+  function spin3d(L, stop) {
+    var drag = null, v = L.v;
+    // 마우스는 위아래로도 기울이고, 손가락은 세로 스크롤을 살리려고 좌우만 돌림
+    L.svg.classList.add('lab-3d');
+    L.svg.addEventListener('pointerdown', function (e) { stop(); drag = [e.clientX, e.clientY, v.yaw, v.tilt]; try { L.svg.setPointerCapture(e.pointerId); } catch (err) { } });
+    L.svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(40, drag[3]);
+      L.set('yaw', Math.round(((y + 180) % 360 + 360) % 360 - 180));
+      if (e.pointerType === 'mouse') v.tilt = Math.max(0, Math.min(top, drag[3] + (e.clientY - drag[1]) * .3));
+      else if (drag[3] < 12) v.tilt = Math.min(12, drag[3] + Math.abs(e.clientX - drag[0]) * .2);
+      L.draw();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (k) { L.svg.addEventListener(k, function () { drag = null; }); });
+    qsa('input[type=range]', L.box).forEach(function (i) { i.addEventListener('pointerdown', function () { stop(); }); });
+  }
+
   /* 3D 그림 공통: 단계 버튼, 부드러운 시점 이동, 끌어서 돌리기 (stepKey 막대는 only번째 단계에서만 보임) */
   function turn3d(L, STEP, stepKey, only, tap) {
-    var timer = 0, drag = null, v = L.v;
+    var timer = 0, v = L.v;
     function put(k, x, end) { if (L.box.querySelector('[data-k=' + k + ']')) L.set(k, end && k === 'yaw' ? x : +x.toFixed(k === 'yaw' ? 0 : 2)); v[k] = x; }
     function go(i, now) {
       clearTimeout(timer); L.step = i;
@@ -302,19 +320,7 @@
     STEP.forEach(function (x, i) { L.btn(x.t, function () { go(i); }, true); });
     L.btns.setAttribute('data-tap', tap);
     L.box.insertBefore(L.btns, L.svg); L.btns.classList.add('plane-steps');
-    // 마우스는 위아래로도 기울이고, 손가락은 세로 스크롤을 살리려고 좌우만 돌림
-    L.svg.classList.add('lab-3d');
-    L.svg.addEventListener('pointerdown', function (e) { clearTimeout(timer); drag = [e.clientX, e.clientY, v.yaw, v.tilt]; try { L.svg.setPointerCapture(e.pointerId); } catch (err) { } });
-    L.svg.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var y = drag[2] - (e.clientX - drag[0]) * .5, top = Math.max(40, drag[3]);
-      L.set('yaw', Math.round(((y + 180) % 360 + 360) % 360 - 180));
-      if (e.pointerType === 'mouse') v.tilt = Math.max(0, Math.min(top, drag[3] + (e.clientY - drag[1]) * .3));
-      else if (drag[3] < 12) v.tilt = Math.min(12, drag[3] + Math.abs(e.clientX - drag[0]) * .2);
-      L.draw();
-    });
-    ['pointerup', 'pointercancel'].forEach(function (k) { L.svg.addEventListener(k, function () { drag = null; }); });
-    qsa('input[type=range]', L.box).forEach(function (i) { i.addEventListener('pointerdown', function () { clearTimeout(timer); }); });
+    spin3d(L, function () { clearTimeout(timer); });
     go(0, true);
   }
 
@@ -400,7 +406,7 @@
       for (i = 0; i < q.length - 1; i++) { n1 += q[i][1]; var ok = Math.max(i + 1 - n1 + (40 - n1), n1 + 32 - (i + 1 - n1)); if (ok > line.ok) line = { ok: ok, c: cx, s: sx, d: (q[i][0] + q[i + 1][0]) / 2 }; }
     }
     var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['c', '판 높이', .2, 4, .05, 1], ['yaw', '돌리기 (°)', -180, 180, 5, 0]], '막대로 판을 움직이고 돌리기');
-    var K = 106, CX = VW / 2, CY = 141, E = 2.2, C = ['#2b59e8', '#c4500e'];
+    var K0 = 106, CX = VW / 2, CY = 141, E = 2.2, C = ['#2b59e8', '#c4500e'];
     L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 300');
     L.svg.setAttribute('aria-label', '평면에서 섞인 두 집단을 위로 띄워 판으로 나누는 3D 그림');
     var STEP = [
@@ -410,7 +416,7 @@
       { t: '④ 다시 위에서', v: { yaw: 0, tilt: 90, lift: 1, c: best }, say: '판이 지나간 자리를 위에서 보면 <b>동그란 경계</b>예요. 이렇게 굽은 경계가 생겨요.' }];
 
     L.draw = function () {
-      var v = L.v, a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), pk = .14 * Math.min(1, v.tilt / 12) * Math.min(1, cb * 2), s = '', i;
+      var v = L.v, a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), pk = .14 * Math.min(1, v.tilt / 12) * Math.min(1, cb * 2), s = '', i, K = K0 * (1 - .08 * sb * Math.abs(Math.sin(2 * a)));   // 위에서 비스듬히 볼 때 바닥 모서리가 잘리지 않게
       function pr(x, y, z) { x /= E; z /= E; y = -.8 + y * .37; var d = z * ca - x * sa, k = 1 / (1 + pk * (d * cb - y * sb)); return [CX + (x * ca + z * sa) * K * k, CY - (y * cb + d * sb) * K * k, k]; }
       function pts(q) { return q.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
       function poly(q, c) { return '<polygon points="' + pts(q) + '" ' + c + '/>'; }
@@ -503,6 +509,99 @@
       step++; show();
     }
     L.btn('다음 단계 ▶', next, false, '한 단계씩'); L.btn('중심 다시 뽑기', init, true); L.draw = init; init(); return L.box;
+  };
+
+  /* K-평균 3D: 변수 셋(기온·일사량·강수량)에서 배정과 중심 이동 보기 */
+  W.kmeans3 = function () {
+    // 가상 지점 60곳: 세 유형이 기온·일사량에서 갈리고, 강수량은 유형 안에서 크게 흩어짐
+    var r0 = rng(7), P = [], R = rng(28), NAME = ['기온 (℃)', '일사량', '강수량 (mm)'];
+    [[11, 12.2, 1420], [13.4, 15.8, 1300], [16.6, 14.4, 1480]].forEach(function (c) { for (var i = 0; i < 20; i++) P.push([+(c[0] + norm(r0) * .6).toFixed(1), +(c[1] + norm(r0) * .6).toFixed(1), Math.round(c[2] + norm(r0) * 170)]); });
+    var N = P.length, m = [0, 1, 2].map(function (d) { return mean(P.map(function (p) { return p[d]; })); }), sd = m.map(function (u, d) { return Math.sqrt(P.reduce(function (s, p) { return s + (p[d] - u) * (p[d] - u); }, 0) / (N - 1)); });
+    var RG = [0, 1, 2].map(function (d) { var a = P.map(function (p) { return p[d]; }), lo = Math.min.apply(0, a), hi = Math.max.apply(0, a), g = (hi - lo) * .07; return [lo - g, hi + g]; });
+    var std = true, X, C, prev, g, done, count, best, timer = 0, glide = 1, auto = false;
+    var L = lab('🧊 변수가 셋일 때의 K-평균: 끌어서 돌려 보세요', [['k', '군집 수 k', 2, 5, 1, 3], ['yaw', '돌리기 (°)', -180, 180, 5, 30]], 'k를 바꾸고 돌리기');
+    L.v.tilt = 18;
+    var K = 100, CX = VW / 2, CY = 129;
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 300');
+    function d2(a, b) { return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]); }
+    function assign(c) { return X.map(function (p) { var b = 0; c.forEach(function (q, j) { if (d2(p, q) < d2(p, c[b])) b = j; }); return b; }); }
+    function move(c, h) { return c.map(function (q, j) { var a = X.filter(function (_, i) { return h[i] === j; }); return a.length ? [0, 1, 2].map(function (d) { return mean(a.map(function (p) { return p[d]; })); }) : q; }); }
+    function wss(c, h) { return X.reduce(function (s, p, i) { return s + d2(p, c[h[i]]); }, 0); }
+    function pick(rand) { var id = []; while (id.length < L.v.k) { var i = Math.floor(rand() * N); if (id.indexOf(i) < 0) id.push(i); } return id; }
+    function solve(c) { var h = assign(c), o; do { o = h.join(); c = move(c, h); h = assign(c); } while (h.join() !== o); return wss(c, h); }
+    function big(v) { return std ? f(v, 1) : Math.round(v).toLocaleString('en-US'); }
+
+    function init() {
+      clearTimeout(timer); auto = false; glide = 1; done = false; count = 0; g = null; prev = null;
+      X = P.map(function (p) { return std ? p.map(function (x, d) { return (x - m[d]) / sd[d]; }) : p.slice(); });
+      var t = rng(99); best = Infinity; for (var i = 0; i < 60; i++) best = Math.min(best, solve(pick(t).map(function (j) { return X[j]; })));
+      L.start = pick(R); C = L.start.map(function (i) { return X[i].slice(); });
+      L.say('중심(◆) ' + L.v.k + '개를 자료 중에서 무작위로 골랐어요.'); L.draw();
+    }
+    // 배정 → 이동을 한 단계씩. 더 바뀌지 않으면 끝
+    function next() {
+      if (done) { auto = false; return; }
+      clearTimeout(timer); glide = 1;
+      if (count % 2 === 0) {
+        var h = assign(C);
+        if (g && h.join() === g.join()) {
+          done = true; auto = false; var w = wss(C, g);
+          L.say(!std ? '⚠ 표준화하지 않으니 숫자가 큰 <b>강수량</b>이 거리를 좌우해서, 위아래로만 잘렸어요.' : w > best * 1.01 ? '끝났지만 더 좋은 묶음이 있어요(제곱합 ' + f(best, 1) + '). <b>중심을 다시 뽑아</b> 보세요.' : '✔ 배정이 더는 바뀌지 않아요. <b>가장 좋은 묶음</b>' + (w > best + .05 ? '(제곱합 ' + f(best, 1) + ')과 거의 같아요!' : '이에요!'));
+          L.draw(); return;
+        }
+        g = h; count++; L.say('① 각 점을 <b>가장 가까운 중심</b>에 배정했어요.'); L.draw(); if (auto) timer = setTimeout(next, 750); return;
+      }
+      prev = C; C = move(C, g); count++; L.say('② 중심을 묶음의 <b>평균 위치</b>로 옮겼어요.');
+      var n = 0, T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 28;
+      (function tick() { n++; var e = n / T; glide = e * e * (3 - 2 * e); L.draw(); timer = n < T ? setTimeout(tick, 20) : auto ? setTimeout(next, 450) : 0; })();
+    }
+
+    L.draw = function () {
+      var v = L.v, a = v.yaw * Math.PI / 180, b = v.tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), pk = .15 * Math.min(1, v.tilt / 12), s = '', i;
+      function pr(x, y, z) { var d = z * ca - x * sa, k = 1 / (1 + pk * (d * cb - y * sb)); return [CX + (x * ca + z * sa) * K * 1.35 * k, CY - (y * cb * .95 + d * sb) * K * k, k]; }
+      function n1(d, x) { return -1 + 2 * (x - RG[d][0]) / (RG[d][1] - RG[d][0]); }
+      function at(p, floor) { return pr(n1(0, p[0]), floor ? -1 : n1(2, p[2]), n1(1, p[1])); }
+      function raw(c) { return std ? c.map(function (x, d) { return x * sd[d] + m[d]; }) : c; }
+      function poly(q, c) { return '<polygon points="' + q.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" ' + c + '/>'; }
+      function ln(p, q, c) { return '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" ' + c + '/>'; }
+      function tx(p, t, c) { return '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '" text-anchor="middle" style="' + (c || 'font-size:11px') + '">' + t + '</text>'; }
+      var fz = ca >= 0 ? 1 : -1, fx = sa >= 0 ? -1 : 1, G = 'stroke="#d5dbe8"', wall = 'fill="#f6f8fc" stroke="#d5dbe8"';
+      s += poly([pr(-1, -1, -1), pr(1, -1, -1), pr(1, -1, 1), pr(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"') + poly([pr(-1, -1, fz), pr(1, -1, fz), pr(1, 1, fz), pr(-1, 1, fz)], wall) + poly([pr(fx, -1, -1), pr(fx, -1, 1), pr(fx, 1, 1), pr(fx, 1, -1)], wall);
+      function out(e0, e1) { var c = pr(0, -1, 0), ux = e0[1] - e1[1], uy = e1[0] - e0[0], n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n; var o = ux * (e0[0] - c[0]) + uy * (e0[1] - c[1]); if (o < 0 || (Math.abs(o) < 1 && uy < 0)) { ux = -ux; uy = -uy; } return function (p, d, w) { d += w * Math.abs(ux); return [p[0] + ux * d, p[1] + uy * d + 4]; }; }
+      var ox = out(pr(-1, -1, -fz), pr(1, -1, -fz)), oz = out(pr(-fx, -1, -1), pr(-fx, -1, 1)), c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].sort(function (p, q) { return pr(p[0], 0, p[1])[0] - pr(q[0], 0, q[1])[0]; })[0];
+      [1000, 1200, 1400, 1600, 1800].forEach(function (t) { var y = n1(2, t); if (y < -1 || y > 1) return; var q = pr(c4[0], y, c4[1]); s += ln(pr(-1, y, fz), pr(1, y, fz), G) + ln(pr(fx, y, -1), pr(fx, y, 1), G) + '<text x="' + (q[0] - 5).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="end" style="font-size:11px">' + t + '</text>'; });
+      if (Math.abs(ca) > .3) { [12, 14, 16].forEach(function (t) { var x = n1(0, t); s += ln(pr(x, -1, -1), pr(x, -1, 1), G) + tx(ox(pr(x, -1, -fz), 11, 3), t); }); s += tx(ox(pr(0, -1, -fz), 26, 24), NAME[0], 'font-weight:700'); }
+      if (Math.abs(sa) > .3) { [12, 14, 16].forEach(function (t) { var z = n1(1, t); s += ln(pr(-1, -1, z), pr(1, -1, z), G) + tx(oz(pr(-fx, -1, z), 11, 3), t); }); s += tx(oz(pr(-fx, -1, 0), 26, 18), NAME[1], 'font-weight:700'); }
+      s += '<text x="8" y="16" style="font-weight:700">' + NAME[2] + '</text>';
+
+      var now = C.map(raw);
+      if (prev && glide < 1) now = C.map(function (c, j) { return raw(c.map(function (x, d) { return prev[j][d] + (x - prev[j][d]) * glide; })); });
+      // 바닥 그림자로 깊이를 알기 쉽게
+      P.forEach(function (p) { var q = at(p, true); s += '<ellipse cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" rx="3.4" ry="' + Math.max(.8, 3.4 * sb).toFixed(1) + '" fill="#172033" opacity=".1"/>'; });
+      var it = P.map(function (p, i) {
+        var q = at(p), c = g ? COL[g[i]] : '#9aa5bd';
+        return { k: q[2], h: '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (4.6 * q[2]).toFixed(1) + '" fill="' + c + '" stroke="#fff" stroke-width=".8"/>', l: g ? ln(q, at(now[g[i]]), 'stroke="' + c + '" stroke-opacity=".28"') : '' };
+      });
+      s += it.map(function (o) { return o.l; }).join('');
+      now.forEach(function (c, j) {
+        var q = at(c), z = 11 * q[2], w = z * .72, X0 = q[0], Y0 = q[1], o = '', col = COL[j];
+        if (prev && !done && count % 2 === 0) o += ln(at(raw(prev[j])), q, 'stroke="' + col + '" stroke-width="2.5" stroke-dasharray="4 3"');
+        o += ln(q, at(c, true), 'stroke="' + col + '" stroke-width="1.5" stroke-dasharray="2 3"') +
+          poly([[X0, Y0 - z], [X0 + w, Y0], [X0, Y0 + z], [X0 - w, Y0]], 'fill="' + col + '" stroke="#172033" stroke-width="2" stroke-linejoin="round"') + poly([[X0, Y0 - z], [X0, Y0 + z], [X0 - w, Y0]], 'fill="#fff" fill-opacity=".38"');
+        it.push({ k: q[2] + .02, h: o });
+      });
+      L.svg.innerHTML = s + it.sort(function (u, w) { return u.k - w.k; }).map(function (o) { return o.h; }).join('');
+      L.read([['단계', count], ['묶음 크기', g ? C.map(function (_, j) { return g.filter(function (x) { return x === j; }).length; }).join(' · ') : '-'], ['군집 내 제곱합', g ? big(wss(C, g)) : '-']]);
+    };
+    L.btn('다음 단계 ▶', function () { auto = false; next(); }, false, '한 단계씩 누르기');
+    L.btn('끝까지', function () { if (done) init(); auto = true; next(); }, true);
+    L.btn('중심 다시 뽑기', init, true);
+    var sb = L.btn('표준화 끄기', function () { std = !std; sb.textContent = std ? '표준화 끄기' : '표준화 켜기'; sb.setAttribute('aria-pressed', !std); init(); }, true, '표준화 꺼 보기');
+    L.box.insertBefore(L.btns, L.svg); L.btns.classList.add('plane-steps');
+    spin3d(L, function () { });
+    var rk = L.box.querySelector('[data-k=k]'); rk.addEventListener('input', init);
+    L.info = function () { return { pts: P, start: L.start, g: g, w: g ? wss(C, g) : null, best: best, count: count, done: done, std: std }; }; L.box.info = L.info;
+    init(); return L.box;
   };
 
   /* 연관규칙 계산기 */
