@@ -737,7 +737,7 @@
       var o = alongX ? (c.ca >= 0 ? -1 : 1) : (c.sa >= 0 ? 1 : -1), p = alongX ? c.pr(t, -1, o) : c.pr(o, -1, t), q0 = alongX ? c.pr(-1, -1, o) : c.pr(o, -1, -1), q1 = alongX ? c.pr(1, -1, o) : c.pr(o, -1, 1), m = c.pr(0, -1, 0);
       if (Math.abs(alongX ? c.ca : c.sa) < .3) return '';
       var ux = q0[1] - q1[1], uy = q1[0] - q0[0], n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
-      if (ux * (q0[0] - m[0]) + uy * (q0[1] - m[1]) < 0) { ux = -ux; uy = -uy; }
+      var o2 = ux * (q0[0] - m[0]) + uy * (q0[1] - m[1]); if (o2 < 0 || (Math.abs(o2) < 1 && uy < 0)) { ux = -ux; uy = -uy; }
       d += (bold ? 16 : 3) * Math.abs(ux);
       return '<text x="' + (p[0] + ux * d).toFixed(1) + '" y="' + (p[1] + uy * d + 4).toFixed(1) + '" text-anchor="middle" style="' + (bold ? 'font-weight:700' : 'font-size:11px') + '">' + txt + '</text>';
     };
@@ -898,6 +898,87 @@
     L.box.info = function () { return FIT.map(function (x) { return [x.n, +x.train.toFixed(3), +x.loo.toFixed(3)]; }); };
     turn3d(L, STEP, 'depth', -1, '①~④ 차례로 누르기');
     L.btns.addEventListener('click', function () { L.set('depth', GO[L.step]); L.draw(); });
+    return L.box;
+  };
+
+  /* 카이제곱: 실제 빈도와 기대빈도를 막대로 세워 차이 보기 (farm.csv의 지역 × 보험 가입) */
+  W.expect = function () {
+    var T = window.R_FILES['farm.csv'].trim().split(/\r?\n/).map(function (r) { return r.replace(/"/g, '').split(','); }), H = T.shift(), ir = H.indexOf('region'), ii = H.indexOf('insurance');
+    var RG = ['산간', '평야', '해안'], IN = ['아니오', '예'], N = T.length, C = [];
+    RG.forEach(function (g, i) {
+      IN.forEach(function (a, j) {
+        function n(k) { return T.filter(k).length; }
+        C.push({ i: i, j: j, o: n(function (r) { return r[ir] === g && r[ii] === a; }), e: n(function (r) { return r[ir] === g; }) * n(function (r) { return r[ii] === a; }) / N });
+      });
+    });
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['t', '차이의 크기 (%)', 0, 150, 10, 100], ['yaw', '돌리기 (°)', -180, 180, 5, 35]], '차이를 바꾸고 돌리기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 290'); L.svg.setAttribute('aria-label', '지역과 보험 가입의 실제 빈도와 기대빈도를 막대로 나타낸 3D 그림'); L.tiltMax = 50;
+    var STEP = [{ t: '① 실제 농가 수', v: { yaw: 35, tilt: 38, t: 100 } }, { t: '② 관련이 없다면', v: { yaw: 35, tilt: 38, t: 0 } }, { t: '③ 차이 겹쳐 보기', v: { yaw: 35, tilt: 38, t: 100 } }];
+    var ny = scale(0, 40, -1, 1), X = [-.46, .46], Z = [-.66, 0, .66], hx = .27, hz = .2;
+    function chi() { return C.reduce(function (s, c) { var d = (c.o - c.e) * L.v.t / 100; return s + d * d / c.e; }, 0); }
+    L.draw = function () {
+      var v = L.v, c = cam(v, VW / 2, 124, 128, 80, .1), p = c.pr, s = c.poly([p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"'), txt = '';
+      function box(q, y0, y1, hue, sat, li, op, line) {
+        var x0 = X[q.j] - hx, x1 = X[q.j] + hx, z0 = Z[q.i] - hz, z1 = Z[q.i] + hz, zf = c.ca >= 0 ? z0 : z1, xf = c.sa >= 0 ? x1 : x0, e = '" fill-opacity="' + op + '" ' + line;
+        function col(k) { return 'fill="hsl(' + hue + ',' + sat + '%,' + (li - k) + '%)'; }
+        return c.poly([p(x0, y0, zf), p(x1, y0, zf), p(x1, y1, zf), p(x0, y1, zf)], col(8) + e) + c.poly([p(xf, y0, z0), p(xf, y0, z1), p(xf, y1, z1), p(xf, y1, z0)], col(16) + e) + c.poly([p(x0, y1, z0), p(x1, y1, z0), p(x1, y1, z1), p(x0, y1, z1)], col(0) + e);
+      }
+      var W1 = 'stroke="#fff" stroke-width="1" stroke-linejoin="round"', D1 = 'stroke="#d01a52" stroke-width="1.4" stroke-dasharray="4 3" stroke-linejoin="round"';
+      C.map(function (q) { return [q, p(X[q.j], 0, Z[q.i])[3]]; }).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (a) {
+        var q = a[0], d = (q.o - q.e) * v.t / 100, o = q.e + d, lo = Math.min(o, q.e), top = p(X[q.j], ny(L.step === 2 ? Math.max(o, q.e) : o), Z[q.i]);
+        if (L.step === 2 && Math.abs(d) > .05) s += box(q, -1, ny(lo), 222, 70, 70, .95, W1) + (d > 0 ? box(q, ny(lo), ny(o), 341, 75, 66, .95, W1) : box(q, ny(lo), ny(q.e), 341, 75, 78, .16, D1));
+        else s += box(q, -1, ny(o), 222, 70, 70, .95, W1);
+        txt += '<text x="' + top[0].toFixed(1) + '" y="' + (top[1] + 4).toFixed(1) + '" text-anchor="middle" style="font-weight:700;font-size:12.5px;fill:#172033;stroke:#fff;stroke-width:3px;paint-order:stroke">' + (L.step === 2 ? (d < -.05 ? '−' : d > .05 ? '+' : '') + Math.abs(d).toFixed(1) : +o.toFixed(1)) + '</text>';
+      });
+      s += txt;
+      RG.forEach(function (g, i) { s += c.edge(false, Z[i], 13, g); }); s += c.edge(true, X[0], 13, '미가입') + c.edge(true, X[1], 13, '가입') + c.edge(true, 0, 28, '보험', true) + c.edge(false, 0, 28, '지역', true);
+      L.svg.innerHTML = s + '<text x="8" y="16" style="font-weight:700">' + (L.step === 2 ? '숫자 = 실제 − 기대' : '높이 = 농가 수') + '</text>';
+      var x2 = chi(), pv = Math.exp(-x2 / 2);   // 자유도 2일 때 카이제곱 분포의 오른쪽 넓이
+      L.read(L.step === 2 ? [['χ²', x2.toFixed(2)], ['p값', pv < .001 ? '< 0.001' : pv.toFixed(3)], ['', v.t === 100 ? '실제 자료' : '차이를 ' + Math.round(v.t) + '%로 바꾼 값']] : [['농가', N + '곳'], ['지역마다', N / 3 + '곳']]);
+      L.say(L.step === 0 ? '산간은 <b>가입</b>한 농가가, 평야는 <b>가입하지 않은</b> 농가가 더 많아요.' : L.step === 1 ? '지역과 가입이 관련이 없다면 <b>세 지역의 높이가 같아요</b>. 이 높이가 기대빈도예요.' :
+        x2 < .005 ? '차이가 없으면 χ²는 <b>0</b>이에요.' : pv < .05 ? 'p값이 0.05보다 작아요. 차이가 이만큼 크면 <b>관련이 있다</b>고 볼 수 있어요.' : '분홍 부분이 차이예요. p값이 0.05보다 커서 관련이 있다고 말할 <b>근거가 부족해요</b>.');
+    };
+    L.box.info = function () { return [C, chi()]; };
+    turn3d(L, STEP, 't', 2, '①②③ 차례로 누르기');
+    return L.box;
+  };
+
+  /* 이산화탄소: 연도 × 달 × 농도 곡면. 옆에서 보면 추세, 앞에서 보면 계절 */
+  W.co2 = function () {
+    // R에 들어 있는 co2 (1959년 1월~1997년 12월, ppm × 100을 다섯 자리씩 이어 붙임)
+    var RAW = '315423163131650317563181331800316393146531368313183146631543316273168131742318873198731943318013157431400313683148431603316733175431838319313204231961318423166331483315163159431685317783184031953320423208532045319453172531611315273165331753318583189231970321223220832131319583176131605315833169131820319413200732074321403220632173320273185431654316713175331855319273202832073321973220032171321053187131766317143187031925320463214332223323543239132359322243202031848317943196332087322173223432288324253248332393322383207631910319243205632180322403229932373324863254032520323983219532018320093211632274323833242632547326503272132654325723235032222321623226932395324893258232677327973279132750326183245332293322903238532496326013265132701327623287632840327203252732320323403246332585326603274732758329563299032892327883261632468325043263432739328373294033014331333323133190330703291532735327023279932848329183305533132332483329233208331013292332727327213282932941330233312533187333143338033343331733299032840328173293233059331583323933333334413347133417332893307732914328783301433152332753332433453335903365733610334763325933142330983322433368334803352233647337593378433772336373345133260332383337533478336053365933779338713393033912337563359233375333703351233656337843381933991340603412934100339393374333572335843369333804339063403034121342333427434208340323382633652336683381933944340573414434253343393439634318341883396533781337693390934032341203423534293344773455834514343813422133969339823409834282343523443334511346883472534662345223431134090341183428034404344793458234725348173487434807346383445134292342623440634538346113467834768349373500334937347763457334468343993454834672347843482934923350803516635107349333479234627346183476434878350253515435205353413540435362352223502734855348723499135118352603529235353355263555235497353753515234964349833511435237353503545535523356043570035607354673527635082351043526935407354593556335703358483592235812356063539235205352113536435489355883566335772359073595835917356943549235294353233540935533356633571035832359413602335955357533554835367353953553035678358343588935995361253616736094359553574935584356003575935905359983610336166363483638236330361943595035811357803596136074362093632936406364763654536501363703615435951359653608036238363233640636461366403668436568364523625736024360833624936434', Y = RAW.match(/.{5}/g).map(function (x) { return x / 100; }), NY = Y.length / 12;
+    var SE = [-.061, .595, 1.329, 2.469, 2.957, 2.318, .822, -1.227, -3.032, -3.217, -2.030, -.923];   // stl(co2, s.window = "periodic")의 계절 성분
+    var AN = []; for (var i = 0; i < NY; i++) AN.push(mean(Y.slice(i * 12, i * 12 + 12)));
+    var L = lab('🧊 버튼을 차례로 누르고, 끌어서 돌려 보세요', [['k', '계절 빼기 (%)', 0, 100, 5, 0], ['yaw', '돌리기 (°)', -180, 180, 5, 90]], '계절을 빼고 돌리기');
+    L.svg.setAttribute('viewBox', '0 0 ' + VW + ' 290'); L.svg.setAttribute('aria-label', '연도와 달에 따른 이산화탄소 농도를 곡면으로 나타낸 3D 그림'); L.tiltMax = 34;
+    var STEP = [{ t: '① 옆에서: 추세', v: { yaw: 90, tilt: 0, k: 0 } }, { t: '② 돌려 보기', v: { yaw: 48, tilt: 24, k: 0 } }, { t: '③ 앞에서: 계절', v: { yaw: 0, tilt: 0, k: 0 } }, { t: '④ 계절 빼기', v: { yaw: 48, tilt: 24, k: 100 } }];
+    var SAY = ['해마다 <b>올라가는 방향</b>이 추세예요. 띠의 두께는 한 해 안의 오르내림이에요.', '연도 쪽으로는 <b>오르막</b>, 달 쪽으로는 <b>물결</b>이에요. 두 가지가 겹쳐 있어요.', '어느 해든 <b>5월 무렵 높고 9~10월에 낮아요</b>. 해마다 되풀이되는 이 모양이 계절이에요.', '계절을 빼면 <b>물결이 펴지고 오르막만</b> 남아요. 작은 굴곡은 한 해 동안 오른 만큼과 나머지예요.'];
+    var nx = scale(0, 11, -1, 1), nz = scale(0, NY - 1, -1, 1), ny = scale(310, 370, -1, 1);
+    function val(y, m) { return Y[y * 12 + m] - SE[m] * L.v.k / 100; }
+    function wave() { var s = 0; for (var y = 0; y < NY; y++) { var r = SE.map(function (_, m) { return val(y, m); }); s += Math.max.apply(0, r) - Math.min.apply(0, r); } return s / NY; }
+    L.draw = function () {
+      var v = L.v, c = cam(v, VW / 2 + 8, 126, 136, 88, .12 * Math.min(1, v.tilt / 12)), p = c.pr, fz = c.ca >= 0 ? 1 : -1, fx = c.sa >= 0 ? -1 : 1, G = 'stroke="#d5dbe8"', wall = 'fill="#f6f8fc" stroke="#d5dbe8"', y, m, j, q;
+      var s = c.poly([p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1)], 'fill="#eaeef7" stroke="#c3cbdc"') + c.poly([p(-1, -1, fz), p(1, -1, fz), p(1, 1, fz), p(-1, 1, fz)], wall) + c.poly([p(fx, -1, -1), p(fx, -1, 1), p(fx, 1, 1), p(fx, 1, -1)], wall);
+      var c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (o) { return [p(o[0], 0, o[1])[0], o]; }).sort(function (a, b) { return a[0] - b[0]; })[0][1];
+      [320, 330, 340, 350, 360].forEach(function (t) { q = p(c4[0], ny(t), c4[1]); s += c.path([p(-1, ny(t), fz), p(1, ny(t), fz)], G) + c.path([p(fx, ny(t), -1), p(fx, ny(t), 1)], G) + '<text x="' + (q[0] - 6).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="end" style="font-size:11px">' + t + '</text>'; });
+      // 먼 칸부터 그림. 색은 계절 성분: 주황 = 평소보다 높은 달, 파랑 = 낮은 달
+      for (y = 0; y < NY - 1; y++) {
+        var a = c.ca >= 0 ? NY - 2 - y : y;
+        for (m = 0; m < 11; m++) {
+          j = c.sa >= 0 ? m : 10 - m;
+          var h = (SE[j] + SE[j + 1]) / 2 / 3.2 * (1 - v.k / 100), F = 'hsl(' + (h > 0 ? '24,88%,' : '222,70%,') + (87 - 33 * Math.abs(h)).toFixed(0) + '%)';
+          s += c.poly([p(nx(j), ny(val(a, j)), nz(a)), p(nx(j + 1), ny(val(a, j + 1)), nz(a)), p(nx(j + 1), ny(val(a + 1, j + 1)), nz(a + 1)), p(nx(j), ny(val(a + 1, j)), nz(a + 1))], 'fill="' + F + '" stroke="#5e677c" stroke-opacity=".28" stroke-width=".5"');
+        }
+      }
+      if (L.step === 0) s += c.path(AN.map(function (t, i) { return p(0, ny(t), nz(i)); }), 'stroke="#d01a52" stroke-width="3" stroke-linecap="round"');
+      if (L.step === 2) [0, NY - 1].forEach(function (y) { s += c.path(SE.map(function (_, m) { return p(nx(m), ny(val(y, m)), nz(y)); }), 'stroke="#d01a52" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'); if (c.ca < .6) return; q = p(-1, ny(val(y, 0)), nz(y)); s += '<text x="' + (q[0] + 16).toFixed(1) + '" y="' + (q[1] - 9).toFixed(1) + '" style="font-weight:700;stroke:#fff;stroke-width:3px;paint-order:stroke">' + (1959 + y) + '년</text>'; });
+      [2, 4, 6, 8, 10].forEach(function (t) { s += c.edge(true, nx(t - 1), 11, t + '월'); }); [1960, 1970, 1980, 1990].forEach(function (t) { s += c.edge(false, nz(t - 1959), 12, t); });
+      L.svg.innerHTML = s + c.edge(true, 0, 27, '달', true) + c.edge(false, 0, 28, '연도', true) + '<text x="8" y="16" style="font-weight:700">CO₂ (ppm)</text>';
+      L.read(L.step === 0 ? [['1959년 평균', AN[0].toFixed(1)], ['1997년 평균', AN[NY - 1].toFixed(1)], ['38년 동안', '+' + (AN[NY - 1] - AN[0]).toFixed(1)]] : L.step === 2 ? [['가장 높은 달', '5월 (+3.0)'], ['가장 낮은 달', '10월 (−3.2)']] : [['한 해 안의 높낮이', '평균 ' + wave().toFixed(1) + ' ppm']]);
+      L.say(SAY[L.step]);
+    };
+    L.box.info = function () { return [Y.length, Y.reduce(function (a, b) { return a + b; }, 0), AN[0], AN[NY - 1], wave()]; };
+    turn3d(L, STEP, 'k', 3, '①~④ 차례로 누르기');
     return L.box;
   };
 

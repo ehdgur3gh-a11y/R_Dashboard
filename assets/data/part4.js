@@ -514,13 +514,16 @@ barplot(table(___), col = "steelblue", ylab = "의견 수")
   tags: ['📈 시계열', '🌍 기후변화'], hook: '해마다 오르내리는 기록에서 “정말 늘고 있다”는 어떻게 말할까?',
   goals: ['시계열을 추세·계절·나머지로 나눠 본다.', '연평균으로 추세의 크기를 구한다.', '추세검정의 결과와 한계를 함께 말한다.'],
   slides: [
-    { kicker: 'COMPONENTS', title: '시계열은 세 가지가 겹친 것', min: 12,
+    { kicker: 'COMPONENTS', title: '시계열은 세 가지가 겹친 것', min: 10,
       html: '<ul><li><b>추세</b>: 오랜 기간에 걸쳐 오르거나 내리는 방향</li><li><b>계절</b>: 해마다 되풀이되는 모양</li><li><b>나머지</b>: 추세와 계절로 설명되지 않는 흔들림</li></ul>' + NOTE('기후 변화는 보통 <b>30년 안팎</b>의 긴 기록으로 판단해요. 몇 해의 더위만으로는 말하기 어려워요.', 'warn'),
       widget: { type: 'sort', q: '어디에 해당할까요?', bins: ['추세', '계절', '나머지'], items: [
         { text: '50년 동안 연평균기온이 조금씩 오름', bin: 0, why: '오랜 기간의 방향이에요.' },
         { text: '해마다 8월이 1월보다 더움', bin: 1, why: '1년마다 되풀이돼요.' },
         { text: '올해 4월에만 갑자기 추웠던 며칠', bin: 2, why: '되풀이되지 않는 흔들림이에요.' }] } },
-    { kicker: 'DEMO', title: '이산화탄소 농도 나눠 보기', min: 16, layout: 'stack',
+    { kicker: '3D', title: '돌려 보면 추세와 계절이 갈려요', min: 8, layout: 'split-r',
+      html: LEAD('하와이 마우나로아의 <b>이산화탄소 농도</b>를 연도와 달로 펼쳤어요. 보는 방향에 따라 다른 모양이 보여요.') + '<ul><li>① 옆에서 보면 <b>추세</b>가 보여요.</li><li>③ 앞에서 보면 <b>계절</b>이 보여요.</li><li>④ 계절을 빼면 무엇이 남나요?</li></ul>' + NOTE('다음 장의 <code>stl()</code> 이 바로 이렇게 나눠 줘요. 여름에는 식물이 이산화탄소를 빨아들여 가을에 가장 낮아져요.') + '<p class="small muted">1959~1997년 월별 실제 관측 자료(R의 co2)</p>',
+      widget: { type: 'co2' } },
+    { kicker: 'DEMO', title: '이산화탄소 농도 나눠 보기', min: 13, layout: 'stack',
       html: LEAD('<b>co2</b>는 하와이 마우나로아에서 1959~1997년에 잰 월별 이산화탄소 농도(ppm)예요. R에 들어 있는 실제 자료예요.'),
       widget: RC`
 start(co2); end(co2)
@@ -532,7 +535,7 @@ plot(parts, main = "CO2 = 계절 + 추세 + 나머지")
 # 계절 성분: 어느 달에 높고 낮을까?
 round(parts$time.series[1:12, "seasonal"], 1)
 ` },
-    { kicker: '실습 1', title: '추세의 크기 구하기', min: 19, layout: 'stack',
+    { kicker: '실습 1', title: '추세의 크기 구하기', min: 16, layout: 'stack',
       html: LEAD('<b>연평균</b>을 내면 계절이 사라져 추세가 잘 보여요. 회귀의 기울기가 “1년에 얼마나”예요.'),
       widget: RC({ task: '연평균 농도(ppm)를 연도(year)로 설명하는 회귀식을 완성하세요.', title: 'R · 추세의 크기', sol: RS`
 ppm <- as.numeric(aggregate(co2, FUN = mean))  # 연평균
