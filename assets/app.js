@@ -529,6 +529,7 @@
       });
       body.appendChild(col);
     }
+    if (s.type === 'end' && W.saved) body.lastChild.appendChild(W.saved());
     sec.appendChild(body);
     // 누르는 곳 번호 + 따라 해보기 바
     var taps = qsa('[data-tap]', sec);
@@ -589,6 +590,7 @@
       wrap.appendChild(sec);
     });
     root.appendChild(wrap);
+    if (W.saved) root.appendChild(W.saved());
     root.appendChild(el('footer', 'footer', COURSE.footer || ''));
   }
 

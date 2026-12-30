@@ -613,10 +613,18 @@ body:has(textarea:focus, input[type="text"]:focus) .to-top { opacity: 0; visibil
 .w-r { padding: 0; gap: 0; background: var(--surface); }
 .rc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; padding: .4em .7em; border-radius: .85em .85em 0 0; background: #14213d; color: #dfe7ff; font-size: .85em; }
 .rc-bar .rc-name { font-weight: 800; margin-right: auto; }
+.rc-save { margin-left: .6em; font-weight: 600; color: #9be7c4; white-space: nowrap; }
+.rc-save.bad { color: #ffd38a; }
+.save-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em 1em; padding: .6em .9em; border: 1px solid var(--line); border-radius: .8em; background: var(--surface); }
+.save-bar[hidden], .rc-save[hidden] { display: none; }
+.save-bar p { margin: 0; font-size: .92em; } .save-bar small { display: block; color: var(--muted); }
+.save-bar .btn.sure { background: var(--no); border-color: var(--no); color: #fff; }
+#app > .save-bar { width: min(1200px, calc(100% - 32px)); margin: 0 auto 24px; }
 .rc-bar button { border: 1px solid #3c4c74; background: #22315a; color: #fff; border-radius: .5em; padding: .28em .8em; font-weight: 700; }
 .rc-bar button:hover { background: #30437a; }
 .rc-bar button.run { background: #12804e; border-color: #12804e; }
 .rc-bar button.run.stop { background: var(--no); border-color: var(--no); }
+@media (max-width: 600px) { .rc-save { margin-left: .3em; } .rc-save span { display: none; } .rc-bar .rc-name { flex: 1 1 0; min-width: 4.6em; line-height: 1.3; } .rc-bar button { padding: .28em .65em; white-space: nowrap; } }
 .rc-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 .w-r.wide .rc-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
 .rc-code { overflow-x: auto; background: #1b2747; }

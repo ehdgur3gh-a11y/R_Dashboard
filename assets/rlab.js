@@ -112,14 +112,63 @@
     return o + esc(code.slice(p)) + '\n';
   }
 
+  /* ---------- 고친 코드 자동 저장 (이 기기의 브라우저에만, 서버로 보내지 않음) ---------- */
+  var SAVE = 'r-code:', LESSON = new URLSearchParams(location.search).get('n') || '1';
+  function saved() { try { return Object.keys(localStorage).filter(function (k) { return k.indexOf(SAVE) === 0; }); } catch (e) { return []; } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  // v가 null이면 지움. 저장하지 못하면 false (저장 공간이 막히거나 가득 찬 경우)
+  function keep(k, v) {
+    var ok = true;
+    try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { ok = false; }
+    document.dispatchEvent(new CustomEvent('r-save'));
+    return ok;
+  }
+  /* 저장된 코드 개수와 지우기 버튼 (저장된 것이 없으면 숨김) */
+  W.saved = function () {
+    var box = el('div', 'save-bar'), sure = false, was = null, t;
+    box.innerHTML = '<p>💾 이 기기에 저장된 내 코드 <b></b><small>함께 쓰는 컴퓨터라면 수업이 끝난 뒤 지우세요.</small></p><button type="button" class="btn ghost sm"></button>';
+    var b = box.querySelector('button');
+    function ask(on) { clearTimeout(t); sure = on; b.textContent = on ? '정말 지우기' : '모두 지우기'; b.classList.toggle('sure', on); if (on) t = setTimeout(function () { ask(false); }, 5000); }
+    function show() {
+      var n = saved().length; if (n === was) return;
+      was = n; box.hidden = !n; box.querySelector('b').textContent = n + '개';
+      box.dispatchEvent(new CustomEvent('r-done', { bubbles: true }));
+    }
+    b.addEventListener('click', function () {
+      if (!sure) { ask(true); return; }
+      ask(false);
+      saved().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+      document.dispatchEvent(new CustomEvent('r-clear')); document.dispatchEvent(new CustomEvent('r-save'));
+    });
+    document.addEventListener('r-save', show);
+    // 다른 탭에서 모두 지웠거나 뒤로 가기로 돌아온 경우: 이 화면에 남은 코드도 처음으로
+    function again() { if (was && !saved().length) document.dispatchEvent(new CustomEvent('r-clear')); show(); }
+    window.addEventListener('storage', again); window.addEventListener('pageshow', again);
+    ask(false); show();
+    return box;
+  };
+
   W.r = function (w) {
     var box = el('div', 'w w-r' + (w.wide === false ? '' : ' wide'));
-    box.innerHTML = '<div class="rc-bar"><span class="rc-name">' + (w.title || 'R') + '</span>' +
+    box.innerHTML = '<div class="rc-bar"><span class="rc-name">' + (w.title || 'R') + '<small class="rc-save" hidden></small></span>' +
       (w.local ? '<span>💻 RStudio에서 실행</span>' : '<button type="button" class="run" data-tap="' + (w.sol ? '빈칸 채우고 실행' : '실행 (고쳐서 다시 해도 돼요)') + '">▶ 실행</button>') +
       (w.sol ? '<button type="button" data-a="sol">정답</button>' : '') + '<button type="button" data-a="copy">복사</button><button type="button" data-a="reset" title="처음 코드로">↺</button></div>' +
       (w.task ? '<div class="rc-task">✏️ ' + w.task + '</div>' : '') +
       '<div class="rc-grid"><div class="rc-code"><div class="rc-in"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="R 코드"></textarea></div></div><div class="rc-out" aria-live="polite"></div><div class="rc-fig"></div></div>';
     var ta = box.querySelector('textarea'), pre = box.querySelector('pre'), out = box.querySelector('.rc-out'), fig = box.querySelector('.rc-fig'), grid = box.querySelector('.rc-grid'), btn = box.querySelector('.run'), busy = 0, shown = '';
+    var key = SAVE + LESSON + ':' + hash(w.code), mark = box.querySelector('.rc-save'), bSol = box.querySelector('[data-a=sol]'), bReset = box.querySelector('[data-a=reset]'), mine = null, undo = null;
+    // 처음 코드와 다를 때만 저장. 원래 코드가 바뀌면 key도 바뀌어 옛 저장본이 섞이지 않음
+    function save() {
+      var changed = ta.value !== w.code, ok = keep(key, changed ? ta.value : null);
+      mark.hidden = !changed; mark.classList.toggle('bad', !ok);
+      mark.innerHTML = ok ? '💾<span> 저장됨</span>' : '⚠<span> 저장 안 됨</span>'; mark.title = ok ? '이 기기에 저장됐어요' : '이 브라우저에서는 저장할 수 없어요. 복사해 두세요';
+    }
+    // 정답 ↔ 내 코드, ↺ ↔ 되돌리기
+    function flip(m, u) {
+      mine = m; undo = u;
+      if (bSol) bSol.textContent = m === null ? '정답' : '내 코드';
+      bReset.textContent = u === null ? '↺' : '↩ 되돌리기'; bReset.title = u === null ? '처음 코드로' : '방금 지운 내 코드 되살리기';
+    }
     // 코드를 고치면 화면의 결과가 옛것임을 알림
     function stale() { box.classList.toggle('stale', ta.value !== shown && !!grid.querySelector('.rc-out pre, .rc-out img, .rc-out canvas')); }
     function sync() { pre.innerHTML = paint(ta.value); }
@@ -131,7 +180,7 @@
       place(false);
       var o = (window.R_OUT || {})[hash(ta.value)];
       if (w.local && !o) { out.innerHTML = '<div class="rc-lab">안내</div><div class="small">' + (w.note || '이 코드는 내 컴퓨터의 RStudio에서 실행하세요.') + '</div>'; return; }
-      if (!o) { out.innerHTML = '<div class="rc-lab">결과</div><p class="muted small" style="margin:0">' + (w.sol ? '<code>___</code> 자리를 채우고 ▶ 실행을 누르세요.' : '▶ 실행을 누르면 결과가 나와요.') + '</p>'; return; }
+      if (!o) { out.innerHTML = '<div class="rc-lab">결과</div><p class="muted small" style="margin:0">' + (ta.value.indexOf('___') >= 0 ? '<code>___</code> 자리를 채우고 ▶ 실행을 누르세요.' : '▶ 실행을 누르면 결과가 나와요.') + '</p>'; return; }
       out.innerHTML = '<div class="rc-lab">저장된 결과</div>' + (o.t ? '<pre></pre>' : '');
       var at = place(o.i && o.t); (o.i || []).forEach(function (u) { var g = el('img'); g.alt = 'R 그래프 결과'; g.src = 'assets/plots/' + u; at.appendChild(g); });
       if (o.t) out.querySelector('pre').textContent = o.t;
@@ -139,7 +188,7 @@
     function set(v) { ta.value = shown = v; sync(); preview(); stale(); }
     var rows = 0;
     ta.addEventListener('input', function () {
-      sync(); stale();
+      flip(mine, null); sync(); stale(); save();   // 정답을 고쳐도 ‘내 코드’로 돌아갈 수 있음
       var n = ta.value.split('\n').length; if (n !== rows) { rows = n; box.dispatchEvent(new CustomEvent('r-done', { bubbles: true })); }   // 줄이 늘면 화면에 다시 맞춤
     });
     async function go() {
@@ -172,15 +221,20 @@
     });
     qsa('[data-a]', box).forEach(function (b) {
       b.addEventListener('click', function () {
-        if (b.dataset.a === 'reset') set(w.code);
-        else if (b.dataset.a === 'sol') set(w.sol);
+        if (b.dataset.a === 'reset') {
+          if (undo !== null) { set(undo); flip(null, null); save(); return; }
+          var old = mine !== null ? mine : ta.value; set(w.code); save(); flip(null, old === w.code ? null : old);
+        } else if (b.dataset.a === 'sol') {   // 정답을 봐도 내가 쓴 코드는 남음
+          if (mine !== null) { set(mine); flip(null, null); save(); } else { var m = ta.value; set(w.sol); flip(m === w.sol || m === w.code ? null : m, undo); }
+        }
         else {
           var done = function (ok) { b.textContent = ok ? '✔ 복사됨' : '복사 실패'; setTimeout(function () { b.textContent = '복사'; }, 1500); };
           try { navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
         }
       });
     });
-    set(w.code);
+    document.addEventListener('r-clear', function () { set(w.code); flip(null, null); mark.hidden = true; });
+    var had = load(key); set(had === null ? w.code : had); if (had !== null) save();
     return box;
   };
 
