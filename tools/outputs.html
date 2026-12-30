@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><title>R 결과 만들기</title>
 <body style="font-family:sans-serif;padding:20px"><h1>모든 R 코드 실행 → 결과 저장</h1><p id="p">준비 중</p><pre id="log" style="white-space:pre-wrap"></pre><div id="app" hidden></div>
 <script>window.AIW = {};</script>
-<script src="../assets/data/course.js"></script><script src="../assets/data/part1.js"></script><script src="../assets/data/part2.js"></script><script src="../assets/data/part3.js"></script><script src="../assets/data/part4.js"></script><script src="../assets/data/files.js"></script><script src="../assets/rlab.js"></script>
+<script src="../assets/data/course.js"></script><script src="../assets/data/part1.js"></script><script src="../assets/data/part2.js"></script><script src="../assets/data/part3.js"></script><script src="../assets/data/part4.js"></script><script src="../assets/data/funcs.js"></script><script src="../assets/data/files.js"></script><script src="../assets/rlab.js"></script>
 <script>
 (async function () {
   var jobs = [], out = {}, img = {}, log = document.getElementById('log'), p = document.getElementById('p');
@@ -10,6 +10,7 @@
     if (w.type !== 'r' || w.local) return;
     if (w.sol) jobs.push([L.n + '-' + (i + 2) + ' 정답', w.sol]); else jobs.push([L.n + '-' + (i + 2), w.code]);
   }); }); });
+  FUNCS.forEach(function (f) { if (!f.local) jobs.push(['함수 ' + f.name, f.code]); });
   for (var k = 0; k < jobs.length; k++) {
     p.textContent = (k + 1) + ' / ' + jobs.length + ' · ' + jobs[k][0];
     try {

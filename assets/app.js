@@ -288,6 +288,7 @@
     var top = el('header', 'topbar');
     top.innerHTML = '<a class="tb-btn" href="index.html" title="전체 회차">🏠<span class="t"> 전체 회차</span></a><div class="brand"><span class="pill-no">' + L.n + '회차' + (dateOf(L.n) ? ' · ' + dateOf(L.n) : '') + '</span><b>' + L.title + '</b></div>' +
       '<button type="button" class="tb-btn' + (guideOn ? ' on' : '') + '" data-act="guide" title="누르는 곳에 번호 표시 (단축키 G)">' + guideLabel(guideOn) + '</button>' +
+      '<button type="button" class="tb-btn" data-act="funcs" aria-label="함수 찾기" title="R 함수의 뜻과 예시 찾기 (단축키 S)">🔎<span class="t"> 함수 찾기</span></button>' +
       '<button type="button" class="tb-btn primary" data-act="present" title="한 장씩 크게 보기 (단축키 P)">▶ 수업 모드</button>' +
       '<a class="tb-btn" title="이전 회차" ' + (prev ? 'href="lesson.html?n=' + prev.n + '"' : 'aria-disabled="true"') + '>‹<span class="t"> 이전 회차</span></a>' +
       '<a class="tb-btn" title="다음 회차" ' + (next ? 'href="lesson.html?n=' + next.n + '"' : 'aria-disabled="true"') + '><span class="t">다음 회차 </span>›</a>';
@@ -304,6 +305,7 @@
     var pctl = el('div', 'pctl');
     pctl.innerHTML = '<button type="button" data-act="prev" aria-label="이전">◀</button><span class="cnt"></span><button type="button" data-act="next" aria-label="다음">▶</button>' +
       '<button type="button" data-act="guide" aria-label="클릭 안내">👆<span class="t"> 안내</span></button>' +
+      '<button type="button" data-act="funcs" aria-label="함수 찾기">🔎<span class="t"> 함수</span></button>' +
       (document.fullscreenEnabled ? '<button type="button" data-act="fs" aria-label="전체화면">⛶<span class="t"> 전체화면</span></button>' : '') +
       '<button type="button" data-act="exit" aria-label="나가기">✕<span class="t"> 나가기</span></button>';
     root.appendChild(pctl);
@@ -424,6 +426,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;   // 함수 찾기가 열려 있으면 슬라이드는 그대로
       var pres = document.body.classList.contains('present');
       if (e.key === 'g' || e.key === 'G' || e.key === 'ㅎ') toggleGuide();
       else if (e.key === 'p' || e.key === 'P' || e.key === 'ㅔ') setPresent(!pres);
@@ -439,7 +442,7 @@
     var tx = null, ty = 0;
     document.addEventListener('touchstart', function (e) {
       if (!document.body.classList.contains('present') || e.touches.length !== 1) { tx = null; return; }
-      if (e.target.closest('input, textarea, .rc-code, .rc-out, .lab-svg, iframe')) { tx = null; return; }
+      if (e.target.closest('dialog, input, textarea, .rc-code, .rc-out, .lab-svg, iframe')) { tx = null; return; }
       tx = e.touches[0].clientX; ty = e.touches[0].clientY;
     }, { passive: true });
     document.addEventListener('touchend', function (e) {
@@ -559,7 +562,7 @@
     var hero = el('header', 'hero');
     hero.innerHTML = '<span class="tag" style="justify-self:start;background:#fff;color:var(--primary)">' + (COURSE.badge || '강의') + '</span><h1>' + COURSE.title + '</h1><p>' + (COURSE.subtitle || '') + '</p>' +
       (COURSE.info ? '<dl class="class-info">' + COURSE.info.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '') +
-      '<div class="how"><span>📖 카드를 누르면 수업 페이지가 열려요</span><span>▶ 수업 모드: 한 장씩 크게 (←/→ 키)</span><span>👆 분홍 번호 = 직접 눌러 볼 곳</span></div>';
+      '<div class="how"><span>📖 카드를 누르면 수업 페이지가 열려요</span><span>▶ 수업 모드: 한 장씩 크게 (←/→ 키)</span><span>👆 분홍 번호 = 직접 눌러 볼 곳</span></div><button type="button" class="btn fn-open" data-act="funcs">🔎 R 함수 찾기 <small>뜻 · 예시 · 배운 곳</small></button>';
     root.appendChild(hero);
     if (COURSE.schedule) {
       var weeks = [];
@@ -594,6 +597,86 @@
     root.appendChild(el('footer', 'footer', COURSE.footer || ''));
   }
 
+  /* =========================================================
+     함수 찾기 (자료: assets/data/funcs.js)
+     ========================================================= */
+  var openFuncs = function () { };
+  function funcFinder(here) {   // here: 보고 있는 회차 번호 (첫 화면이면 0)
+    var F = window.FUNCS; if (!F || !window.HTMLDialogElement) return;
+    function key(s) { return s.toLowerCase().replace(/[\s()]/g, ''); }
+    function safe(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    var codes = [];
+    LESSONS.forEach(function (l) { l.slides.forEach(function (s, i) { [].concat(s.widget || []).forEach(function (w) {
+      if (w.type === 'r') codes.push({ n: l.n, s: i + 2, t: s.title, c: (w.sol || w.code).replace(/"[^"]*"/g, '""').replace(/#.*/g, '') });
+    }); }); });
+    F.forEach(function (f) {
+      var re = f.find || new RegExp('(^|[^\\w.])' + f.name.replace(/\./g, '\\.') + '\\(', 'm'), seen = {};
+      f.at = codes.filter(function (c) { var id = c.n + '-' + c.s; return re.test(c.c) && !seen[id] && (seen[id] = 1); });
+      f.show = f.find ? f.name : f.name + '()';
+      f.kn = key(f.name); f.kk = key(f.k || ''); f.kd = key(f.desc + (f.pkg || '') + f.cat);
+    });
+    var cats = F.map(function (f) { return f.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
+    var mine = F.filter(function (f) { return f.at.some(function (c) { return c.n === here; }); });
+    var dlg = el('dialog', 'fn-dlg');
+    dlg.setAttribute('aria-label', '함수 찾기');
+    dlg.innerHTML = '<div class="fn-head"><b>🔎 함수 찾기</b><button type="button" class="tb-btn" data-x aria-label="닫기">✕ 닫기</button>' +
+      '<input type="search" placeholder="예: 평균, 정렬, aggregate" aria-label="함수 이름이나 하고 싶은 일" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<select aria-label="보여 줄 묶음">' + (mine.length ? '<option value="@">' + here + '회차에 나온 것</option>' : '') + '<option value="">전체 ' + F.length + '개</option>' +
+      cats.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div><p class="fn-count" aria-live="polite"></p><div class="fn-list"></div>';
+    document.body.appendChild(dlg);
+    var q = dlg.querySelector('input'), sel = dlg.querySelector('select'), list = dlg.querySelector('.fn-list'), cnt = dlg.querySelector('.fn-count');
+
+    function places(f) {
+      if (!f.at.length) return '';
+      var max = 8;
+      return '<p class="fn-at"><span>배운 곳</span>' + f.at.slice(0, max).map(function (c) {
+        return '<a href="' + (c.n === here ? '' : 'lesson.html?n=' + c.n) + '#s' + c.s + '"' + (here && c.n !== here ? ' target="_blank" rel="noopener"' : '') + ' title="' + c.t.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;') + '">' + c.n + '-' + c.s + '</a>';
+      }).join('') + (f.at.length > max ? '<span>외 ' + (f.at.length - max) + '곳</span>' : '') + '</p>';
+    }
+    // 카드는 처음 보일 때, 실행 칸은 처음 펼칠 때 한 번만 만듦
+    function card(f) {
+      if (f.el) return f.el;
+      var d = f.el = el('details', 'fn-card');
+      d.innerHTML = '<summary><code>' + safe(f.show) + '</code><span>' + safe(f.desc) + '</span>' + (f.pkg ? '<small>' + f.pkg + '</small>' : '') + '</summary>';
+      d.addEventListener('toggle', function () {
+        if (!d.open || d.children.length > 1) return;
+        d.appendChild(W.r({ title: 'R · 예시', code: f.code, wide: false, apart: true, local: f.local, note: f.note }));
+        if (places(f)) d.appendChild(el('div', '', places(f)));
+      });
+      return d;
+    }
+    function render() {
+      var k = key(q.value), cat = sel.value, hit;
+      if (k) {   // 찾을 때는 묶음과 상관없이 전체에서. 이름이 맞는 것부터
+        hit = F.map(function (f, i) {
+          var p = f.kn === k ? 0 : f.kn.indexOf(k) === 0 ? 1 : f.kk.indexOf(k) === 0 ? 2 : f.kk.indexOf(k) >= 0 ? 3 : f.kn.indexOf(k) > 0 ? 4 : f.kd.indexOf(k) >= 0 ? 5 : 9;
+          return { f: f, p: p * 1000 + i };
+        }).filter(function (x) { return x.p < 9000; }).sort(function (a, b) { return a.p - b.p; }).map(function (x) { return x.f; });
+      } else hit = cat === '@' ? mine : cat ? F.filter(function (f) { return f.cat === cat; }) : F;
+      sel.disabled = !!k;
+      cnt.innerHTML = hit.length ? (k ? '전체에서 ' : '') + '<b>' + hit.length + '개</b> · 누르면 예시가 열려요' : '찾는 것이 없어요. ‘평균’, ‘정렬’처럼 짧은 낱말로 찾아보세요.';
+      list.innerHTML = '';
+      var last = '';
+      hit.forEach(function (f) {
+        if (!k && f.cat !== last) { last = f.cat; list.appendChild(el('h3', '', last)); }
+        list.appendChild(card(f));
+      });
+      dlg.scrollTop = 0;
+    }
+    q.addEventListener('input', render);
+    sel.addEventListener('change', render);
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg || e.target.closest('[data-x]')) dlg.close();
+      var a = e.target.closest('.fn-at a'); if (a && !a.target) dlg.close();
+    });
+    openFuncs = function () { if (dlg.open) return; render(); dlg.showModal(); if (matchMedia('(hover: hover)').matches) { q.focus(); q.select(); } };
+    qsa('[data-act=funcs]').forEach(function (b) { b.addEventListener('click', openFuncs); });
+    document.addEventListener('keydown', function (e) {
+      if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) return;
+      if (e.key === '/' || e.key === 's' || e.key === 'S' || e.key === 'ㄴ') { e.preventDefault(); openFuncs(); }
+    });
+  }
+
   /* 맨 위로 버튼: 휴대폰·태블릿에서 한 화면쯤 내려가면 나타남 (보이는 조건은 style.css의 .to-top) */
   function topButton() {
     var b = el('button', 'to-top', '<span aria-hidden="true">↑</span><small>맨 위</small>'), on = false;
@@ -610,7 +693,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    if (document.body.dataset.page === 'index') renderIndex(); else renderLesson();
+    var idx = document.body.dataset.page === 'index';
+    if (idx) renderIndex(); else renderLesson();
+    funcFinder(idx ? 0 : parseInt(new URLSearchParams(location.search).get('n') || '1', 10));
     topButton();
   });
 })();

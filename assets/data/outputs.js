@@ -315,5 +315,590 @@ window.R_OUT = {
   "i": [
    "1l2z9fm-0.webp"
   ]
+ },
+ "1936q43": {
+  "t": "[1] 10"
+ },
+ "19juem7": {
+  "t": "[1] 5.8433"
+ },
+ "1w6lppa": {
+  "t": "[1] 20\n[1] 20 30\n  Sepal.Length Sepal.Width Petal.Length\n1          5.1         3.5          1.4\n2          4.9         3.0          1.4"
+ },
+ "374d0b": {
+  "t": "[1] 1 2 3 4 5"
+ },
+ "eff2bn": {
+  "t": "[1] TRUE\n[1] FALSE"
+ },
+ "1s44uou": {
+  "t": "[1] TRUE"
+ },
+ "avc7lx": {
+  "t": "[1] FALSE  TRUE FALSE\n[1]  TRUE FALSE  TRUE\n[1]  TRUE FALSE FALSE"
+ },
+ "1vwov7m": {
+  "t": "[1] 9"
+ },
+ "i3krcq": {
+  "t": "  Month   Temp\n1     5 65.548\n2     6 79.100\n3     7 83.903\n4     8 83.968\n5     9 76.900"
+ },
+ "1prh4qi": {
+  "t": "[1] NA\n[1] 2"
+ },
+ "1wvuege": {
+  "t": "[1] \"폭염\""
+ },
+ "1i7htel": {
+  "t": "[1] 10\n[1] 20\n[1] 30"
+ },
+ "1kle3s3": {
+  "t": "[1] 27"
+ },
+ "1jqhp4m": {
+  "t": "[1] 30"
+ },
+ "1mnbaqu": {
+  "t": "  Sepal.Length Sepal.Width Petal.Length Petal.Width   Species\n1          7.7         3.8          6.7         2.2 virginica\n2          7.7         2.6          6.9         2.3 virginica\n3          7.7         2.8          6.7         2.0 virginica\n4          7.9         3.8          6.4         2.0 virginica\n5          7.7         3.0          6.1         2.3 virginica"
+ },
+ "zzqsey": {
+  "t": "[1] 31.2 33.5 34.1"
+ },
+ "wkn6kd": {
+  "t": "[1] 0.00 0.25 0.50 0.75 1.00"
+ },
+ "ozxq12": {
+  "t": "[1] 1 2 3 1 2 3\n[1] 1 1 2 2 3 3"
+ },
+ "zn47mt": {
+  "t": "[1] 3"
+ },
+ "2drxlf": {
+  "t": "[1] 100\n[1] 2"
+ },
+ "iun0kx": {
+  "t": "[1] 8\n[1] 2"
+ },
+ "1cbzaav": {
+  "t": "[1] 0 2 5"
+ },
+ "45d5jx": {
+  "t": "[1] 3.14"
+ },
+ "1qohaav": {
+  "t": "[1] 4"
+ },
+ "f9ijji": {
+  "t": "[1] 4.6052\n[1] 2"
+ },
+ "12y7s5r": {
+  "t": "[1] 2 5 8\n[1] 8 5 2"
+ },
+ "r7qfa4": {
+  "t": "[1] \"벼\" \"콩\""
+ },
+ "1px7607": {
+  "t": "[1] \"a\" \"c\""
+ },
+ "1h04d1q": {
+  "t": "[1] 1 2"
+ },
+ "1eg0x9c": {
+  "t": "[1] 3"
+ },
+ "1w4889v": {
+  "t": "     [,1] [,2] [,3] [,4] [,5] [,6]\n[1,]    1    1    1    2    2    3\n[2,]    2    3    4    3    4    4"
+ },
+ "1uonc8m": {
+  "t": "[1] 9 4 7"
+ },
+ "1xr2zr4": {
+  "t": "[1] 68 39  1 34 87"
+ },
+ "1a2k3nc": {
+  "t": "  day tmax\n1  월 31.2\n2  화 33.5"
+ },
+ "1q9k0hn": {
+  "t": "$site\n[1] \"A지점\"\n\n$tmax\n[1] 31.2 33.5\n"
+ },
+ "1kwret3": {
+  "t": "  Ozone Solar.R Wind Temp Month Day\n1    41     190  7.4   67     5   1\n2    36     118  8.0   72     5   2\n3    12     149 12.6   74     5   3"
+ },
+ "12zguk0": {
+  "t": "'data.frame':\t150 obs. of  5 variables:\n $ Sepal.Length: num  5.1 4.9 4.7 4.6 5 5.4 4.6 5 4.4 4.9 ...\n $ Sepal.Width : num  3.5 3 3.2 3.1 3.6 3.9 3.4 3.4 2.9 3.1 ...\n $ Petal.Length: num  1.4 1.4 1.3 1.5 1.4 1.7 1.4 1.5 1.4 1.5 ...\n $ Petal.Width : num  0.2 0.2 0.2 0.2 0.2 0.4 0.3 0.2 0.2 0.1 ...\n $ Species     : Factor w/ 3 levels \"setosa\",\"versicolor\",..: 1 1 1 1 1 1 1 1 1 1 ..."
+ },
+ "1u7gger": {
+  "t": "[1] 153   6"
+ },
+ "txbtlx": {
+  "t": "[1] 153\n[1] 6"
+ },
+ "wm87tz": {
+  "t": "[1] \"Ozone\"   \"Solar.R\" \"Wind\"    \"Temp\"    \"Month\"  \n[6] \"Day\"    "
+ },
+ "18vy1zr": {
+  "t": "   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   56.0    72.0    79.0    77.9    85.0    97.0 "
+ },
+ "1gtgtvx": {
+  "t": "[1] FALSE  TRUE FALSE\n[1] 1"
+ },
+ "138309c": {
+  "t": "[1] 153\n[1] 111"
+ },
+ "1hxs14c": {
+  "t": "[1] \"상\" \"하\""
+ },
+ "7isptd": {
+  "t": "[1] 13.5"
+ },
+ "1j3ypna": {
+  "t": "[1] \"2027-03-09\""
+ },
+ "wxvq4l": {
+  "t": "[1] 2 1"
+ },
+ "wmarff": {
+  "t": "        Var1 Freq\n1     setosa   50\n2 versicolor   50\n3  virginica   50"
+ },
+ "1klwwpu": {
+  "t": "[1] 3"
+ },
+ "d99iae": {
+  "t": "    Temp Month Day\n120   97     8  28\n122   96     8  30"
+ },
+ "lzu02k": {
+  "t": "    Sepal.Length Sepal.Width Petal.Length Petal.Width\n132          7.9         3.8          6.4         2.0\n118          7.7         3.8          6.7         2.2\n      Species\n132 virginica\n118 virginica"
+ },
+ "1qnrbrp": {
+  "t": "  id yield soc\n1  1   500  15\n2  2   520  17"
+ },
+ "15hfiml": {
+  "t": "     a b\n[1,] 1 3\n[2,] 2 4"
+ },
+ "hl8c64": {
+  "t": "  [,1] [,2]\na    1    2\nb    3    4"
+ },
+ "19x7k3d": {
+  "t": "[1] 낮음 중간 높음\nLevels: 낮음 중간 높음"
+ },
+ "191z2xk": {
+  "t": "$a\n[1] 10 30\n\n$b\n[1] 20\n"
+ },
+ "z3srdr": {
+  "t": "     5      6      7      8      9 \n65.548 79.100 83.903 83.968 76.900 "
+ },
+ "1l5t035": {
+  "t": "Sepal.Length  Sepal.Width Petal.Length  Petal.Width \n      5.8433       3.0573       3.7580       1.1993 "
+ },
+ "1l74stx": {
+  "t": "[1] 1 2 3"
+ },
+ "xc58o4": {
+  "t": "Sepal.Length  Sepal.Width Petal.Length  Petal.Width \n      5.8433       3.0573       3.7580       1.1993 "
+ },
+ "s2c4mp": {
+  "t": "  Ozone Solar.R    Wind    Temp   Month     Day \n     37       7       0       0       0       0 "
+ },
+ "rrm8s6": {
+  "t": "    1     2     3 \n2.550 2.375 2.350 "
+ },
+ "kaxju": {
+  "t": "   1    2    3 \n10.2  9.5  9.4 "
+ },
+ "ycqk8z": {
+  "t": "     [,1] [,2]\n[1,]   10  300\n[2,]   20  400"
+ },
+ "vl9ntc": {
+  "t": "     [,1] [,2]\n[1,]    1    2\n[2,]    3    4\n[3,]    5    6"
+ },
+ "1e111d3": {
+  "t": "[1] 0.85"
+ },
+ "fprmv2": {
+  "t": "[1] 1 2 5"
+ },
+ "1xwds3s": {
+  "t": "  Sepal.Length Sepal.Width Petal.Length Petal.Width   Species\n1          7.7         3.8          6.7         2.2 virginica\n2          7.7         2.6          6.9         2.3 virginica\n3          7.7         2.8          6.7         2.0 virginica\n4          7.9         3.8          6.4         2.0 virginica\n5          7.7         3.0          6.1         2.3 virginica"
+ },
+ "8grd0o": {
+  "t": "  Ozone Solar.R Wind Temp Month Day  TempC\n1    41     190  7.4   67     5   1 19.444\n2    36     118  8.0   72     5   2 22.222\n3    12     149 12.6   74     5   3 23.333"
+ },
+ "cbkzqb": {
+  "t": "# A tibble: 3 × 2\n  Species     평균\n  <fct>      <dbl>\n1 setosa      5.01\n2 versicolor  5.94\n3 virginica   6.59"
+ },
+ "pfamnl": {
+  "t": "    평균 개수\n1 5.8433  150"
+ },
+ "7ffzku": {
+  "t": "# A tibble: 3 × 2\n  Species     개수\n  <fct>      <int>\n1 setosa        50\n2 versicolor    50\n3 virginica     50"
+ },
+ "g39sd": {
+  "t": "  Sepal.Length Sepal.Width Petal.Length Petal.Width Species\n1          4.3         3.0          1.1         0.1  setosa\n2          4.4         2.9          1.4         0.2  setosa\n3          4.4         3.0          1.3         0.2  setosa"
+ },
+ "1mc1ysd": {
+  "t": "  Sepal.Length Sepal.Width Petal.Length Petal.Width   Species\n1          7.9         3.8          6.4         2.0 virginica\n2          7.7         3.8          6.7         2.2 virginica\n3          7.7         2.6          6.9         2.3 virginica"
+ },
+ "wku9df": {
+  "t": "[1] \"정상\" \"폭염\" \"폭염\""
+ },
+ "1c2gztd": {
+  "t": "[1] 1\n[1] 2"
+ },
+ "vuzivk": {
+  "t": "[1] \"강수량 12 mm\""
+ },
+ "prabjj": {
+  "t": "[1] \"week1\" \"week2\" \"week3\""
+ },
+ "fu6f8y": {
+  "t": "[1] \"07\""
+ },
+ "1jmm3n6": {
+  "t": "[1] 4"
+ },
+ "ei6pk3": {
+  "t": "[1] \"bAnana\""
+ },
+ "b7ft7d": {
+  "t": "[1] \"12\" \"3\" "
+ },
+ "hph7tt": {
+  "t": "[[1]]\n[1] \"비가\" \"많이\" \"왔다\"\n"
+ },
+ "15hsv4y": {
+  "t": "[1] \"통과\""
+ },
+ "uvp18i": {
+  "t": "  id region method temp rain solar  soc yield water_before\n1  1   해안   관행 24.8  653  16.1 17.1   545         1047\n2  2   평야   관행 24.4  785  15.0 18.0   504          984\n  water_after insurance\n1         960    아니오\n2         947        예"
+ },
+ "ir5hvq": {
+  "t": "[1] \"my.csv\""
+ },
+ "1hxfh74": {
+  "t": "[1] \"farm.csv\""
+ },
+ "1mxc4hm": {
+  "t": "  site pm\n1    A 12\n2    B 20"
+ },
+ "1ddrhn2": {
+  "t": "[1] \"%EC%84%9C%EC%9A%B8\""
+ },
+ "15e4622": {
+  "t": "[1] \"연습용\""
+ },
+ "181mn6s": {
+  "t": "[1] \"오늘의 날씨\""
+ },
+ "1rx5rif": {
+  "t": "[1] \"맑음\""
+ },
+ "1mb61qm": {
+  "t": "[1] \"기온 25도\""
+ },
+ "1umc07h": {
+  "t": "# A tibble: 1 × 2\n     월    비\n  <int> <int>\n1     7   250"
+ },
+ "dnoptm": {
+  "t": "",
+  "i": [
+   "dnoptm-0.webp"
+  ]
+ },
+ "1dk5xy1": {
+  "t": "",
+  "i": [
+   "1dk5xy1-0.webp"
+  ]
+ },
+ "d50h1f": {
+  "t": "",
+  "i": [
+   "d50h1f-0.webp"
+  ]
+ },
+ "1i4sagt": {
+  "t": "",
+  "i": [
+   "1i4sagt-0.webp"
+  ]
+ },
+ "x7lutv": {
+  "t": "",
+  "i": [
+   "x7lutv-0.webp"
+  ]
+ },
+ "w0evtj": {
+  "t": "",
+  "i": [
+   "w0evtj-0.webp"
+  ]
+ },
+ "8tky4h": {
+  "t": "",
+  "i": [
+   "8tky4h-0.webp"
+  ]
+ },
+ "1td3q02": {
+  "t": "",
+  "i": [
+   "1td3q02-0.webp"
+  ]
+ },
+ "1msl0ge": {
+  "t": "",
+  "i": [
+   "1msl0ge-0.webp"
+  ]
+ },
+ "u5cyuu": {
+  "t": "",
+  "i": [
+   "u5cyuu-0.webp"
+  ]
+ },
+ "1bx6d8h": {
+  "t": "",
+  "i": [
+   "1bx6d8h-0.webp"
+  ]
+ },
+ "n7uqse": {
+  "t": "",
+  "i": [
+   "n7uqse-0.webp"
+  ]
+ },
+ "vb15q8": {
+  "t": "",
+  "i": [
+   "vb15q8-0.webp"
+  ]
+ },
+ "16kgkbg": {
+  "t": "",
+  "i": [
+   "16kgkbg-0.webp"
+  ]
+ },
+ "k9m42q": {
+  "t": "",
+  "i": [
+   "k9m42q-0.webp"
+  ]
+ },
+ "17vhqoe": {
+  "t": "",
+  "i": [
+   "17vhqoe-0.webp"
+  ]
+ },
+ "gd4nkj": {
+  "t": "",
+  "i": [
+   "gd4nkj-0.webp"
+  ]
+ },
+ "1fty7jl": {
+  "t": "",
+  "i": [
+   "1fty7jl-0.webp"
+  ]
+ },
+ "g345x2": {
+  "t": "",
+  "i": [
+   "g345x2-0.webp"
+  ]
+ },
+ "24o3bb": {
+  "t": "",
+  "i": [
+   "24o3bb-0.webp"
+  ]
+ },
+ "199hdw2": {
+  "t": "",
+  "i": [
+   "199hdw2-0.webp"
+  ]
+ },
+ "1yk3xjk": {
+  "t": "",
+  "i": [
+   "1yk3xjk-0.webp"
+  ]
+ },
+ "1k8fvol": {
+  "t": "",
+  "i": [
+   "1k8fvol-0.webp"
+  ]
+ },
+ "1dbe7zp": {
+  "t": "[1] 33.333\n[1] 42.129"
+ },
+ "1q0vqh5": {
+  "t": "[1] 22"
+ },
+ "juznha": {
+  "t": "[1] 4"
+ },
+ "1ygnci9": {
+  "t": "[1] 13"
+ },
+ "1voyyfd": {
+  "t": "  5%  50%  95% \n60.2 79.0 92.0 "
+ },
+ "cd0e5g": {
+  "t": "[1] 56 97"
+ },
+ "13k55yx": {
+  "t": "      \n       관행 스마트\n  산간   27     23\n  평야   24     26\n  해안   22     28"
+ },
+ "4255fn": {
+  "t": "\n아니오     예 \n  0.25   0.75 "
+ },
+ "9un022": {
+  "t": "[1] -1  0  1"
+ },
+ "buun9t": {
+  "t": "[1] 135 168"
+ },
+ "fgb9ca": {
+  "t": "[1] 0.84134"
+ },
+ "5oyusc": {
+  "t": "[1] 28.29"
+ },
+ "528qcd": {
+  "t": "",
+  "i": [
+   "528qcd-0.webp"
+  ]
+ },
+ "1iotv0d": {
+  "t": "",
+  "i": [
+   "1iotv0d-0.webp"
+  ]
+ },
+ "16gx9c4": {
+  "t": "\n\tShapiro-Wilk normality test\n\ndata:  iris$Sepal.Width\nW = 0.985, p-value = 0.1\n"
+ },
+ "1r3xw79": {
+  "t": "\n\tWelch Two Sample t-test\n\ndata:  yield by method\nt = -4.79, df = 148, p-value = 4e-06\nalternative hypothesis: true difference in means between group 관행 and group 스마트 is not equal to 0\n95 percent confidence interval:\n -28.205 -11.735\nsample estimates:\n  mean in group 관행 mean in group 스마트 \n              501.33               521.30 \n"
+ },
+ "tsywfv": {
+  "t": "             Df Sum Sq Mean Sq F value  Pr(>F)    \nregion        2  15030    7515    11.4 2.4e-05 ***\nResiduals   147  96472     656                    \n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1"
+ },
+ "tnyeuh": {
+  "t": "  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = yield ~ region, data = farm)\n\n$region\n           diff     lwr    upr   p adj\n평야-산간 23.94  11.809 36.071 0.00002\n해안-산간 16.56   4.429 28.691 0.00430\n해안-평야 -7.38 -19.511  4.751 0.32295\n"
+ },
+ "d0lsn1": {
+  "t": "\n\tOne-way analysis of means (not assuming equal\n\tvariances)\n\ndata:  yield and region\nF = 11.5, num df = 2.0, denom df = 97.4, p-value =\n3.2e-05\n"
+ },
+ "43y47u": {
+  "t": "\n\tBartlett test of homogeneity of variances\n\ndata:  yield by region\nBartlett's K-squared = 2.26, df = 2, p-value = 0.32\n"
+ },
+ "612dxr": {
+  "t": "\n\t2-sample test for equality of proportions with\n\tcontinuity correction\n\ndata:  c(45, 30) out of c(60, 60)\nX-squared = 6.97, df = 1, p-value = 0.0083\nalternative hypothesis: two.sided\n95 percent confidence interval:\n 0.06597 0.43403\nsample estimates:\nprop 1 prop 2 \n  0.75   0.50 \n"
+ },
+ "13h7u4l": {
+  "t": "\n\tPearson's Chi-squared test\n\ndata:  table(farm$region, farm$insurance)\nX-squared = 4.87, df = 2, p-value = 0.088\n"
+ },
+ "9zkjqp": {
+  "t": "[1] 0.87175"
+ },
+ "1n5cnue": {
+  "t": "\n\tPearson's product-moment correlation\n\ndata:  airquality$Temp and airquality$Wind\nt = -6.33, df = 151, p-value = 2.6e-09\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n -0.57489 -0.32277\nsample estimates:\n     cor \n-0.45799 \n"
+ },
+ "wymu26": {
+  "t": "\nCall:\nlm(formula = Temp ~ Wind, data = airquality)\n\nCoefficients:\n(Intercept)         Wind  \n      90.13        -1.23  \n"
+ },
+ "1geo0e3": {
+  "t": "(Intercept)        Wind \n    90.1349     -1.2305 "
+ },
+ "1kez3k3": {
+  "t": "              2.5 %   97.5 %\n(Intercept) 86.0802 94.18957\nWind        -1.6145 -0.84646"
+ },
+ "1dnsokv": {
+  "t": "     1      2 \n83.982 77.830 "
+ },
+ "10frdfb": {
+  "t": "     1      2      3 \n81.029 80.291 74.631 "
+ },
+ "8aevuj": {
+  "t": "        1         2         3 \n-14.02932  -8.29104  -0.63083 "
+ },
+ "f1ffdk": {
+  "t": "   df    AIC\nm1  3 1090.9\nm2  4 1068.0"
+ },
+ "1gfvek8": {
+  "t": "Temp ~ Wind + Month"
+ },
+ "6k79i": {
+  "t": "[1] 0.93333"
+ },
+ "1bd0g7w": {
+  "t": "[1] 0.94667"
+ },
+ "11e01sq": {
+  "t": "n= 150 \n\nnode), split, n, loss, yval, (yprob)\n      * denotes terminal node\n\n1) root 150 100 setosa (0.333333 0.333333 0.333333)  \n  2) Petal.Length< 2.45 50   0 setosa (1.000000 0.000000 0.000000) *\n  3) Petal.Length>=2.45 100  50 versicolor (0.000000 0.500000 0.500000)  \n    6) Petal.Width< 1.75 54   5 versicolor (0.000000 0.907407 0.092593) *\n    7) Petal.Width>=1.75 46   1 virginica (0.000000 0.021739 0.978261) *"
+ },
+ "1hiyp4j": {
+  "t": "n= 150 \n\nnode), split, n, loss, yval, (yprob)\n      * denotes terminal node\n\n1) root 150 100 setosa (0.33333 0.33333 0.33333)  \n  2) Petal.Length< 2.45 50   0 setosa (1.00000 0.00000 0.00000) *\n  3) Petal.Length>=2.45 100  50 versicolor (0.00000 0.50000 0.50000) *"
+ },
+ "1cm8jtz": {
+  "t": "            \n             setosa versicolor virginica\n  setosa         50          0         0\n  versicolor      0         47         3\n  virginica       0          3        47"
+ },
+ "y5yziu": {
+  "t": "            \n             setosa versicolor virginica\n  setosa         50          0         0\n  versicolor      0         48         2\n  virginica       0          2        48"
+ },
+ "gyglq": {
+  "t": "            \n             setosa versicolor virginica\n  setosa         50          0         0\n  versicolor      0         49         1\n  virginica       0          1        49"
+ },
+ "fwhfnz": {
+  "t": "[1] 53 47 50"
+ },
+ "12umqe2": {
+  "t": "  1\n2 5"
+ },
+ "1v054l0": {
+  "t": "",
+  "i": [
+   "1v054l0-0.webp"
+  ]
+ },
+ "1aurc8j": {
+  "t": "        Mazda RX4     Mazda RX4 Wag        Datsun 710 \n                1                 1                 1 \n   Hornet 4 Drive Hornet Sportabout           Valiant \n                1                 2                 1 "
+ },
+ "q1ypb2": {
+  "t": "",
+  "i": [
+   "q1ypb2-0.webp"
+  ]
+ },
+ "1pagzte": {
+  "t": "    lhs       rhs    support confidence coverage lift count\n[1] {비}   => {우산} 0.66667 1          0.66667  1.5  2    \n[2] {우산} => {비}   0.66667 1          0.66667  1.5  2    "
+ },
+ "pyko3o": {
+  "t": "   모자      비    우산    장화 \n0.33333 0.66667 0.33333 0.33333 "
+ },
+ "yuh8qg": {
+  "t": "",
+  "i": [
+   "yuh8qg-0.webp"
+  ]
+ },
+ "1p70722": {
+  "t": "[1] 1959    1"
+ },
+ "5z62mt": {
+  "t": "[1] 1997   12"
+ },
+ "hqy61q": {
+  "t": "[1] 12"
  }
 };

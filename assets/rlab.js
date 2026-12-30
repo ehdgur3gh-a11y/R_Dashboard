@@ -40,7 +40,7 @@
     return boot;
   }
   function kill() { if (inst) try { inst.close(); } catch (e) { } inst = null; boot = null; ready = false; }
-  async function runR(code, say, clean) {
+  async function runR(code, say, clean, apart) {
     say('R을 준비하고 있어요… 처음 한 번은 내려받느라 시간이 걸려요.');
     var w = await start();
     var pk = {}; code.replace(/^[^#\n]*?library\((\w+)\)/gm, function (_, p) { pk[p] = 1; });
@@ -58,7 +58,8 @@
     if (clean) await w.evalRVoid('rm(list = ls(all.names = TRUE), envir = globalenv())');
     var sh = await new w.Shelter();
     try {
-      var r = await sh.captureR(code, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 460, height: 312, pointsize: 12 } });
+      var env = apart ? { env: await sh.evalR('new.env(parent = globalenv())') } : {};   // 함수 찾기의 예시가 학생이 만든 x, fit 등을 덮어쓰지 않게 따로 실행
+      var r = await sh.captureR(code, Object.assign(env, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 460, height: 312, pointsize: 12 } }));
       // 진짜 오류는 실행을 끝내므로 맨 뒤의 stderr에만 있음 (정상 결과에도 'Error: …' 제목이 나올 수 있음: aov의 Error 항)
       var tail = [], k = r.output.length;
       while (k-- && r.output[k].type === 'stderr') { tail.unshift(r.output[k].data); if (/^Error/.test(r.output[k].data)) break; }
@@ -159,6 +160,7 @@
     var key = SAVE + LESSON + ':' + hash(w.code), mark = box.querySelector('.rc-save'), bSol = box.querySelector('[data-a=sol]'), bReset = box.querySelector('[data-a=reset]'), mine = null, undo = null;
     // 처음 코드와 다를 때만 저장. 원래 코드가 바뀌면 key도 바뀌어 옛 저장본이 섞이지 않음
     function save() {
+      if (w.apart) return;   // 함수 찾기의 예시는 저장하지 않음
       var changed = ta.value !== w.code, ok = keep(key, changed ? ta.value : null);
       mark.hidden = !changed; mark.classList.toggle('bad', !ok);
       mark.innerHTML = ok ? '💾<span> 저장됨</span>' : '⚠<span> 저장 안 됨</span>'; mark.title = ok ? '이 기기에 저장됐어요' : '이 브라우저에서는 저장할 수 없어요. 복사해 두세요';
@@ -198,7 +200,7 @@
       var id = busy = Date.now(); btn.textContent = '■ 멈춤'; btn.classList.add('stop');
       var stopped = new Promise(function (_, no) { var t = setInterval(function () { if (busy !== id) clearInterval(t); else if (!inst && !boot) { clearInterval(t); no(new Error('실행을 멈췄어요. 다시 실행하면 R을 새로 시작해요.')); } }, 300); });
       try {
-        var r = await Promise.race([runR(ta.value, function (s) { place(false); out.innerHTML = '<div class="rc-lab">⏳ ' + s + '</div>'; }), stopped]);
+        var r = await Promise.race([runR(ta.value, function (s) { place(false); out.innerHTML = '<div class="rc-lab">⏳ ' + s + '</div>'; }, false, w.apart), stopped]);
         out.innerHTML = r.err ? '<div class="rc-lab err">⚠ 오류가 났어요. 메시지를 읽고 고쳐 보세요.</div>' : '<div class="rc-lab live">✔ 방금 실행한 결과</div>';
         var h = tip(r.err || (r.text.match(/^.*returning NA$/m) || [''])[0]); if (h) out.appendChild(h);
         if (r.text) { var p = el('pre'); p.textContent = r.text; out.appendChild(p); }
@@ -234,7 +236,7 @@
       });
     });
     document.addEventListener('r-clear', function () { set(w.code); flip(null, null); mark.hidden = true; });
-    var had = load(key); set(had === null ? w.code : had); if (had !== null) save();
+    var had = w.apart ? null : load(key); set(had === null ? w.code : had); if (had !== null) save();
     return box;
   };
 

@@ -9,6 +9,7 @@
 | 한 장씩 크게 보기 | **수업 모드** 또는 `P` (휴대폰·태블릿은 좌우로 밀기) |
 | 누를 곳 번호 보기 | **클릭 안내** 또는 `G` |
 | 넘기기 / 전체화면 | `←` `→` / `F` |
+| R 함수 뜻·예시 찾기 | **🔎 함수 찾기** 또는 `S` |
 | R 코드 실행 | **▶ 실행** 또는 `Ctrl+Enter` |
 
 - 처음 실행할 때는 R과 패키지를 내려받으므로 인터넷이 필요합니다.
@@ -24,6 +25,7 @@
 |---|---|
 | `assets/data/course.js` | 과목 정보, 학기 일정 |
 | `assets/data/part1.js` ~ `part4.js` | 회차별 내용 |
+| `assets/data/funcs.js` | 함수 찾기의 뜻과 예시 (배운 곳은 회차 코드에서 저절로 찾음) |
 | `data/farm.csv`, `data/weather.csv` | 실습 자료 (교육용 **가상 자료**) |
 | `assets/rlab.js` | R 실행기와 실험 화면 |
 | `assets/app.js`, `assets/style.css` | 화면 동작과 모양 |
@@ -42,7 +44,7 @@ node tools/serve.cjs 5180
 
 - 미리보기: <http://localhost:5180>
 - 자주 나는 R 오류의 한국어 도움말은 `assets/rlab.js`의 `TIPS`에 있습니다. 한 줄씩 더하거나 고치면 됩니다.
-- R 코드를 고쳤다면 <http://localhost:5180/tools/outputs.html>을 열어 두세요. 모든 코드를 실행해 결과를 저장하고, 끝나면 성공·오류 개수를 보여 줍니다.
+- R 코드나 함수 찾기의 예시를 고쳤다면 <http://localhost:5180/tools/outputs.html>을 열어 두세요. 모든 코드를 실행해 결과를 저장하고, 끝나면 성공·오류 개수를 보여 줍니다.
 - `node tools/make-data.cjs`는 가상 자료를 새로 만듭니다. 실행했다면 결과도 다시 만드세요.
 
 ## GitHub Pages로 공개하기
